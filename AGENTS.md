@@ -1,0 +1,143 @@
+# AGENTS.md — writing examples for faust-synthetic-data
+
+This repository is a seed corpus of Faust programs, organized by category, from
+which synthetic Faust data (code, descriptions, variations, question/answer
+pairs) can be generated. Every example must be correct, idiomatic, compiled
+and rendered. Rules for coding agents and humans.
+
+## One example = one `.dsp` file
+
+- Path: `examples/<category>/<name>.dsp`, the name in lowercase with hyphens
+  (`tape-echo.dsp`). The categories are listed in `CATEGORIES.md`; do not
+  create new ones without updating that file.
+- Self-contained: it imports only `stdfaust.lib` (or a sibling `.lib` of the
+  same folder, rarely). No soundfile that is not in the repository.
+- Written for this corpus: never copy code from another project. Re-implement
+  a well-known algorithm (Schroeder, Dattorro, Karplus-Strong, Moog ladder...)
+  in your own words, and cite the published algorithm in the header when there
+  is one.
+
+## Header
+
+```faust
+// Tape echo
+// A delay line whose time wanders slowly (wow) and quickly (flutter), with a
+// low-pass filter and a soft saturator in the feedback loop, as in a tape
+// echo. Each repeat is darker and slightly distorted.
+//
+// Signal flow: input -> (+ feedback) -> modulated delay -> output
+// Techniques: de.fdelay, fractional delay modulated by two LFOs, fi.lowpass
+// and ma.tanh in the loop, the ~ operator for the feedback.
+
+declare name "Tape Echo";
+declare description "Tape-style echo with wow, flutter and a darkening, saturating feedback loop";
+declare category "effects/delays";
+declare tags "delay, echo, tape, feedback, wow, flutter, saturation";
+declare author "faust-synthetic-data";
+declare license "MIT";
+declare version "1.0";
+
+import("stdfaust.lib");
+```
+
+- The comment says what the program does, its signal flow and the techniques
+  it uses, in plain English: it is the natural-language half of the data.
+- `declare category` repeats the folder; `declare tags` lists 3 to 10
+  lowercase keywords separated by commas.
+- `declare license "MIT"`, unless a library function used is GPL, LGPL or
+  AGPL: then the license of that function (look it up with
+  `faustlib.py show`), and say so in the header comment.
+- Instruments add `declare options "[midi:on][nvoices:8]";` and use the
+  standard `freq`, `gain` and `gate` controls (see `interfaces/`).
+
+## Code
+
+- Look up every library function before calling it
+  (`python3 -I ~/.claude/skills/faust-libraries/scripts/faustlib.py show fi.lowpass`):
+  argument order, units (Hz or normalized, samples or seconds), constant or
+  signal.
+- Controls have a label, a unit and a range that make sense (`[unit:Hz]`,
+  `[scale:log]` for frequencies, `[unit:dB]`, `[unit:ms]`), defaults that make
+  sound, and are smoothed (`si.smoo`) when they would click.
+- Group controls with `hgroup`/`vgroup`/`tgroup` when there are more than
+  five or six.
+- Name the parts (`with { }` blocks, small definitions) so that the code reads
+  as the header describes it. Comment the non-obvious lines.
+- Vary the style across the corpus: some examples build on the libraries
+  (`fi.`, `de.`, `re.`, `pm.`...), others write the algorithm from the
+  primitives (`~`, `@`, `rdtable`, `rwtable`, `select2`, `par`, `seq`, `sum`,
+  pattern matching, `ba.if`, `ma.SR`). Both are wanted.
+- Output stays below 0 dBFS with the default controls; a stereo effect is
+  `2 -> 2`, a mono effect `1 -> 1`, an instrument mono or stereo.
+- Keep a file under about 150 lines. A program long enough to need more is
+  welcome when it is a complete instrument or effect.
+
+## Enriching the corpus from Powered by Faust
+
+The projects of <https://faust.grame.fr/community/powered-by-faust/> are a
+source of ideas, never of code: nothing from them is copied into the corpus,
+whatever their license.
+
+1. After a batch of projects has been added to the page (faustwebsite),
+   run `scripts/harvest.py` (`--dry-run` first to see what it will read,
+   `--limit N` to scan N new entries per run). It reads the page, scans the
+   `.dsp` files of each new GitHub repository in memory (one request per
+   second, nothing written to disk) and records in `harvest/projects.jsonl`
+   the library functions and techniques each project uses.
+2. Read `harvest/COVERAGE.md`: categories with many projects and few
+   examples, library functions common in the projects and absent from the
+   corpus, techniques, and the projects scanned in the last run.
+3. Write new examples for the gaps, from the library documentation and the
+   published algorithms, in your own words. An example may name the project
+   that suggested it in its header (`// Idea from: <page anchor URL>`), never
+   reproduce its code, structure or parameter values.
+4. Check with `scripts/check.py`, then rewrite the report with
+   `scripts/harvest.py --report-only`.
+
+## Pitfalls met while writing the corpus
+
+- A leading minus is not a negation: inside a tuple, `-(1 + cw)` is the
+  partial application `_ - (1 + cw)` and adds an input. Write `-1 - cw` or
+  `0 - abs(z)`. `exp(-(t - t0) / tau)` has the same trap, and `-ma.PI` is
+  refused by faust-rs: write `0 - ma.PI`.
+- A bargraph whose output is dropped with `!` is removed as dead code: keep
+  it with `attach(x, level : hbargraph(...))`.
+- `ba.take` does not index a list of lists such as `((a,b),(c,d))` in faust
+  2.98: use several flat lists.
+- `ba.downSample(freq)` holds for `int(SR/freq)` samples: the reduced rate is
+  the host rate divided by an integer.
+- `si.smoo` and `si.smooth` start from 0, not from the control's default: a
+  smoothed value that divides or sets a gain (a T60, a delay time) must be
+  guarded, as in `t60 : si.smoo : max(0.1)`.
+- Some names are keywords or library prefixes and do not compile as
+  definitions: `waveform`, `lowest`, `component`, `control`, `route`, `library`, `environment`,
+  and the two-letter prefixes of `stdfaust.lib` (`dm`, `fi`, `os`...).
+- Unnormalized gains: `fi.svf.bp` peaks at Q, `re.stereo_freeverb` has a wet
+  gain near 9, `pm.SFFormantModelBP` peaks between 0.8 and 9: scale them.
+- `sy.fm` takes frequency deviations in Hz, not modulation indices.
+- Brackets in a label outside metadata (`"Gain (dB) [x]"`) break the
+  control paths: put explanations in `[tooltip:...]`.
+- `no.lfnoise` (clocked by `os.oscrs`) makes `faust -lang cpp` warn about
+  rounding drift: latch `no.noise` and low-pass it instead.
+- A soundfile that is not in the repository renders silence: no soundfile
+  example until one is added with a sound.
+- `faustprobe --freqresp` refuses a non-linear program: measure it with
+  `--in sine:HZ` instead.
+
+## Check
+
+```sh
+scripts/check.py examples/effects/delays          # one folder
+scripts/check.py examples/effects/delays/tape-echo.dsp
+scripts/check.py --index --quiet                  # everything, rewrites index.jsonl
+```
+
+`check.py` compiles with `faust -lang cpp` (warnings are shown), reads the
+inputs, outputs and controls with `faust -json`, and renders one second with
+`faustprobe --double` (white noise into effects, a note for `[nvoices:N]`
+instruments, `gate=1` for a `gate` button). The render must be finite and
+below a peak of 4.0. A file that fails, warns or is silent is fixed before it
+is added. `faustprobe` measures more (`--describe`, `--freqresp`, `--sweep`):
+use it when the behaviour matters (a filter's cutoff, a reverb's decay).
+
+Do not commit without an explicit request.
