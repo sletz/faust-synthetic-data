@@ -288,7 +288,13 @@ def corpus():
 
 def report(state, scanned_now):
     ccalls, ctechs, ccats = corpus()
-    scanned = [r for r in state.values() if r["status"] == "scanned"]
+    # one count per repository: several entries can point to the same one
+    # (six hardware entries link to grame-cncm/faust)
+    seen, scanned = set(), []
+    for r in sorted(state.values(), key=lambda r: r["anchor"]):
+        if r["status"] == "scanned" and r["repo"] not in seen:
+            seen.add(r["repo"])
+            scanned.append(r)
     pcalls, ptechs, pcats = collections.Counter(), collections.Counter(), collections.Counter()
     for r in scanned:
         pcalls.update(r["library_calls"].keys())
@@ -297,8 +303,8 @@ def report(state, scanned_now):
         pcats.update(r["categories"])
     n_ex = sum(ccats.values())
     out = ["# Coverage of the corpus against Powered by Faust", "",
-           "Written by `scripts/harvest.py` on %s. Projects in the state: %d, "
-           "scanned with .dsp files: %d. Examples in the corpus: %d." % (
+           "Written by `scripts/harvest.py` on %s. Entries in the state: %d, "
+           "repositories scanned with .dsp files: %d. Examples in the corpus: %d." % (
                datetime.date.today().isoformat(), len(state), len(scanned), n_ex), "",
            "The projects are a source of ideas, never of code: write new, original "
            "examples for the gaps below, following AGENTS.md.", ""]
