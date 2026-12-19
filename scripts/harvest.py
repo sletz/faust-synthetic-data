@@ -189,7 +189,7 @@ def gh(path, raw=False):
     _last[0] = time.time()
     cmd = ["gh", "api", path]
     if raw:
-        cmd += ["-H", "Accept: application/vnd.github.raw"]
+        cmd += ["-H", "Accept: application/vnd.github.raw", "--allow-escape-sequences"]
     p = subprocess.run(cmd, capture_output=True, text=not raw, timeout=60)
     if p.returncode != 0:
         err = p.stderr if isinstance(p.stderr, str) else p.stderr.decode("utf-8", "replace")
