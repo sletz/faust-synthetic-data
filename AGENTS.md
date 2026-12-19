@@ -120,10 +120,29 @@ whatever their license.
 - `sy.fm` takes frequency deviations in Hz, not modulation indices.
 - Brackets in a label outside metadata (`"Gain (dB) [x]"`) break the
   control paths: put explanations in `[tooltip:...]`.
-- `no.lfnoise` (clocked by `os.oscrs`) makes `faust -lang cpp` warn about
-  rounding drift: latch `no.noise` and low-pass it instead.
+- `os.oscrs`, `os.oscrc` and the functions built on them (`no.lfnoise*`,
+  `re.jpverb`, `re.greyhole`) make `faust -lang cpp` warn about rounding
+  drift in single precision: use `os.osc` or a latched, low-passed
+  `no.noise` instead.
+- `ondemand` is not in faust 2.98 ("undefined symbol").
 - A soundfile that is not in the repository renders silence: no soundfile
   example until one is added with a sound.
+- A parameter named like a primitive (`floor`, `min`...) turns the function
+  into a pattern rule ("pattern matching failed"); `pm` as a name clashes
+  with the library prefix.
+- `a, b = ...` is not valid Faust: split outputs with `_, !` and `!, _`.
+- A slider used inside an `hgroup(...)` expression lands in that group: use
+  path labels (`"h:Group/Label"`) to place it elsewhere.
+- `fi.low_shelf` / `fi.high_shelf` (3rd order) raise white-noise peaks to
+  about 2.2 even at 0 dB; first-order shelves do not.
+- `ffunction`, `fconstant`, `fvariable`: `faust -lang cpp` accepts any C
+  symbol, faustprobe only the libm functions it implements (`jn`, `erf`,
+  `cbrt`, `hypot`... but not `expm1`, `log1p`, `rand`) and only
+  `fSamplingFreq` and `count`. macOS has no `jnf`.
+- `soundfile`: faustprobe never loads the file (it plays a built-in test
+  sine), so `check.py` cannot prove a sound file loads: check it with
+  `faust2sndfile`. The path in the `.dsp` is resolved from the working
+  directory of the host, not from the `.dsp` folder.
 - `faustprobe --freqresp` refuses a non-linear program: measure it with
   `--in sine:HZ` instead.
 
@@ -140,7 +159,9 @@ inputs, outputs and controls with `faust -json`, and renders one second with
 `faustprobe --double` (white noise into effects, a note for `[nvoices:N]`
 instruments, `gate=1` for a `gate` button). The render must be finite and
 below a peak of 4.0. A file that fails, warns or is silent is fixed before it
-is added. `faustprobe` measures more (`--describe`, `--freqresp`, `--sweep`):
+is added. The one accepted warning is the single-precision drift of
+`os.oscrs` inside a library function the example exists to show (as in
+`reverbs/reverb-algorithm-selector.dsp`): its header must say so. `faustprobe` measures more (`--describe`, `--freqresp`, `--sweep`):
 use it when the behaviour matters (a filter's cutoff, a reverb's decay).
 
 Do not commit without an explicit request.

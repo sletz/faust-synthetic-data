@@ -1,6 +1,6 @@
 # Coverage of the corpus against Powered by Faust
 
-Written by `scripts/harvest.py` on 2026-12-19. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 186.
+Written by `scripts/harvest.py` on 2026-12-19. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 227.
 
 The projects are a source of ideas, never of code: write new, original examples for the gaps below, following AGENTS.md.
 
@@ -10,29 +10,29 @@ Projects whose text or code points to the category, against examples in it. The 
 
 | category | projects | examples | projects per example |
 | :--- | ---: | ---: | ---: |
-| `synthesizers/oscillators` | 199 | 7 | 28.4 |
-| `interfaces` | 200 | 9 | 22.2 |
-| `effects/delays` | 132 | 6 | 22.0 |
-| `control` | 152 | 8 | 19.0 |
-| `effects/reverbs` | 133 | 7 | 19.0 |
-| `effects/filters-and-eq` | 134 | 8 | 16.8 |
-| `effects/dynamics` | 118 | 8 | 14.8 |
+| `synthesizers/oscillators` | 199 | 10 | 19.9 |
+| `interfaces` | 200 | 14 | 14.3 |
+| `control` | 152 | 11 | 13.8 |
+| `effects/delays` | 132 | 10 | 13.2 |
 | `analysis` | 91 | 7 | 13.0 |
-| `effects/amps-and-pedals` | 85 | 7 | 12.1 |
-| `effects/modulation` | 65 | 6 | 10.8 |
-| `effects/distortion` | 73 | 7 | 10.4 |
+| `effects/reverbs` | 133 | 11 | 12.1 |
+| `effects/filters-and-eq` | 134 | 12 | 11.2 |
+| `effects/dynamics` | 118 | 11 | 10.7 |
+| `effects/distortion` | 73 | 8 | 9.1 |
+| `effects/amps-and-pedals` | 85 | 10 | 8.5 |
 | `synthesizers/drums` | 52 | 6 | 8.7 |
-| `utilities` | 47 | 6 | 7.8 |
+| `effects/modulation` | 65 | 8 | 8.1 |
 | `effects/spectral` | 41 | 6 | 6.8 |
 | `synthesizers/fm-and-pm` | 39 | 6 | 6.5 |
-| `physical-models/percussion-modal` | 37 | 6 | 6.2 |
 | `spatial` | 43 | 8 | 5.4 |
-| `physical-models/strings` | 32 | 6 | 5.3 |
+| `utilities` | 47 | 9 | 5.2 |
+| `physical-models/percussion-modal` | 37 | 8 | 4.6 |
 | `synthesizers/subtractive` | 28 | 6 | 4.7 |
 | `synthesizers/additive-and-organ` | 28 | 6 | 4.7 |
 | `effects/pitch-and-time` | 26 | 6 | 4.3 |
+| `physical-models/strings` | 32 | 8 | 4.0 |
 | `physical-models/winds-and-brass` | 21 | 6 | 3.5 |
-| `generative` | 26 | 8 | 3.2 |
+| `generative` | 26 | 10 | 2.6 |
 | `synthesizers/granular` | 12 | 5 | 2.4 |
 | `synthesizers/voice-and-formant` | 14 | 6 | 2.3 |
 | `effects/lo-fi` | 12 | 6 | 2.0 |
@@ -43,92 +43,92 @@ Projects whose text or code points to the category, against examples in it. The 
 
 | function | projects | examples |
 | :--- | ---: | ---: |
-| `os.phasor` | 25 | 0 |
-| `ba.sec2samp` | 22 | 0 |
-| `fi.dcblockerat` | 20 | 0 |
-| `de.sdelay` | 20 | 0 |
-| `de.fdelay4` | 20 | 0 |
-| `an.amp_follower` | 19 | 0 |
-| `ma.decimal` | 18 | 0 |
-| `fi.allpass_comb` | 17 | 0 |
-| `co.compressor_stereo` | 17 | 0 |
-| `fi.tf1` | 16 | 0 |
-| `fi.iir` | 16 | 0 |
-| `co.compressor_mono` | 15 | 0 |
-| `an.amp_follower_ud` | 15 | 0 |
-| `ba.bypass1` | 15 | 0 |
-| `ba.pulse` | 14 | 0 |
 | `no.lfnoise` | 13 | 0 |
-| `os.oscsin` | 13 | 0 |
 | `os.oscrs` | 13 | 0 |
-| `ma.EPSILON` | 12 | 0 |
-| `ma.neg` | 12 | 0 |
-| `os.lf_squarewave` | 11 | 0 |
-| `fi.filterbank` | 11 | 0 |
-| `os.sinwaveform` | 11 | 0 |
-| `ve.moog_vcf` | 10 | 0 |
-| `ba.countup` | 9 | 0 |
-| `co.limiter_1176_R4_mono` | 9 | 0 |
 | `os.oscrc` | 9 | 0 |
-| `re.jpverb` | 9 | 0 |
-| `pf.phaser2_stereo` | 9 | 0 |
-| `os.lf_saw` | 9 | 0 |
-| `si.lag_ud` | 8 | 0 |
-| `pm.djembe` | 8 | 0 |
 | `aa.clip` | 8 | 0 |
-| `ba.pulsen` | 7 | 0 |
-| `ef.echo` | 7 | 0 |
-| `re.greyhole` | 7 | 0 |
-| `co.limiter_1176_R4_stereo` | 7 | 0 |
-| `fi.fb_fcomb` | 7 | 0 |
 | `no.lfnoise0` | 7 | 0 |
-| `fi.fir` | 7 | 0 |
-| `ef.gate_stereo` | 7 | 0 |
-| `fi.allpass_fcomb` | 7 | 0 |
-| `os.hs_phasor` | 7 | 0 |
-| `re.dattorro_rev` | 7 | 0 |
-| `fi.tf22t` | 7 | 0 |
-| `os.osccos` | 7 | 0 |
-| `ba.pianokey2hz` | 7 | 0 |
-| `dm.zita_light` | 7 | 0 |
-| `en.are` | 6 | 0 |
-| `pf.phaser2_mono` | 6 | 0 |
-| `os.lf_squarewavepos` | 6 | 0 |
-| `pf.flanger_stereo` | 6 | 0 |
-| `os.osci` | 6 | 0 |
-| `dm.freeverb_demo` | 6 | 0 |
-| `ef.speakerbp` | 6 | 0 |
-| `pm.ks` | 6 | 0 |
-| `dm.zita_rev1` | 6 | 0 |
-| `fi.spectral_tilt` | 6 | 0 |
-| `ba.countdown` | 5 | 0 |
-| `os.impulse` | 5 | 0 |
+| `fi.notchw` | 5 | 0 |
+| `ef.cubicnl_nodc` | 5 | 0 |
+| `co.FFcompressor_N_chan` | 5 | 0 |
+| `pm.chain` | 5 | 0 |
+| `pm.endChain` | 5 | 0 |
+| `pm.out` | 5 | 0 |
+| `dm.flanger_demo` | 5 | 0 |
+| `fi.zero` | 5 | 0 |
+| `ba.parallelMin` | 5 | 0 |
+| `co.uk` | 5 | 0 |
+| `ba.slidingRMS` | 5 | 0 |
+| `os.hsp_phasor` | 4 | 0 |
+| `ba.counter` | 4 | 0 |
+| `ba.pulse_countup_loop` | 4 | 0 |
+| `de.fdelay2` | 4 | 0 |
+| `no.sparse_noise` | 4 | 0 |
+| `co.peak_compression_gain_N_chan_db` | 4 | 0 |
+| `it.remap` | 4 | 0 |
+| `ma.fabs` | 4 | 0 |
+| `ba.slidingSump` | 4 | 0 |
+| `ma.MIN` | 4 | 0 |
+| `pf.flanger_mono` | 4 | 0 |
+| `os.lf_rawsaw` | 4 | 0 |
+| `os.lf_pulsetrain` | 4 | 0 |
+| `os.lf_trianglepos` | 4 | 0 |
+| `pm.strikeModel` | 4 | 0 |
+| `fi.TF2` | 4 | 0 |
+| `ba.bpf` | 4 | 0 |
+| `ef.gate_gain_mono` | 4 | 0 |
+| `sp.stereoize` | 4 | 0 |
+| `fi.tf2s` | 4 | 0 |
+| `ve.korg35LPF` | 4 | 0 |
+| `an.analyzer` | 4 | 0 |
+| `ba.lin2LogGain` | 4 | 0 |
+| `co.RMS_FBFFcompressor_N_chan` | 4 | 0 |
+| `ve.moog_vcf_2b` | 4 | 0 |
+| `de.fdelay3` | 3 | 0 |
+| `en.arfe` | 3 | 0 |
+| `qu.quantize` | 3 | 0 |
+| `fi.bandstop` | 3 | 0 |
+| `fi.ffbcombfilter` | 3 | 0 |
+| `fi.lowpass3e` | 3 | 0 |
+| `ba.samp2sec` | 3 | 0 |
+| `pm.clarinetModel` | 3 | 0 |
+| `an.peak_envelope` | 3 | 0 |
+| `ma.MAX` | 3 | 0 |
+| `ro.crossNM` | 3 | 0 |
+| `ef.dryWetMixer` | 3 | 0 |
+| `pm.nylonGuitar` | 3 | 0 |
+| `so.loop` | 3 | 0 |
+| `hy.ja_processor` | 3 | 0 |
+| `re.fdnrev0` | 3 | 0 |
+| `ba.line` | 3 | 0 |
+| `pm.basicBlock` | 3 | 0 |
+| `no.pink_filter` | 3 | 0 |
 
 ## Techniques
 
 | technique | projects | examples |
 | :--- | ---: | ---: |
-| recursion (~) | 212 | 118 |
-| delay (@) | 96 | 15 |
-| rdtable | 51 | 8 |
+| recursion (~) | 212 | 127 |
+| delay (@) | 96 | 17 |
+| rdtable | 51 | 12 |
 | rwtable | 16 | 4 |
-| waveform | 26 | 2 |
-| soundfile | 11 | 0 |
+| waveform | 26 | 4 |
+| soundfile | 11 | 2 |
 | ondemand | 1 | 0 |
-| par/seq/sum/prod | 171 | 88 |
-| pattern matching (case) | 8 | 0 |
-| with block | 247 | 148 |
-| letrec | 17 | 0 |
-| environment | 22 | 0 |
-| polyphony (nvoices) | 18 | 52 |
-| effect definition | 23 | 5 |
-| MIDI metadata | 44 | 55 |
-| sensor metadata (acc/gyr) | 12 | 1 |
-| hardware metadata | 8 | 1 |
-| bargraph | 92 | 33 |
-| attach | 64 | 20 |
-| ffunction/fvariable | 31 | 0 |
-| route | 15 | 0 |
+| par/seq/sum/prod | 171 | 105 |
+| pattern matching (case) | 8 | 4 |
+| with block | 247 | 168 |
+| letrec | 17 | 1 |
+| environment | 22 | 2 |
+| polyphony (nvoices) | 18 | 58 |
+| effect definition | 23 | 7 |
+| MIDI metadata | 44 | 61 |
+| sensor metadata (acc/gyr) | 12 | 2 |
+| hardware metadata | 8 | 2 |
+| bargraph | 92 | 40 |
+| attach | 64 | 27 |
+| ffunction/fvariable | 31 | 1 |
+| route | 15 | 1 |
 
 ## Scanned in the last run
 
