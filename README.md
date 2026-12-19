@@ -115,7 +115,8 @@ original code; see [AGENTS.md](AGENTS.md).
 
 ```sh
 scripts/harvest.py --dry-run     # what the next run would scan
-scripts/harvest.py --limit 30    # scan 30 new entries of the page
+scripts/harvest.py --new-only    # the entries added to the page since the last run
+scripts/harvest.py --limit 30    # the new entries, then the backlog up to 30
 scripts/harvest.py --report-only # rewrite COVERAGE.md after adding examples
 ```
 

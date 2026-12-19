@@ -79,8 +79,11 @@ source of ideas, never of code: nothing from them is copied into the corpus,
 whatever their license.
 
 1. After a batch of projects has been added to the page (faustwebsite),
-   run `scripts/harvest.py` (`--dry-run` first to see what it will read,
-   `--limit N` to scan N new entries per run). It reads the page, scans the
+   run `scripts/harvest.py --new-only` (the `powered-by-faust` skill does it
+   after each batch). The entries added to the page since the last run are
+   found by a git diff against `harvest/last-page-commit`; without
+   `--new-only`, a run also takes up to `--limit N` entries of the backlog,
+   the entries never scanned. `--dry-run` shows what a run would read. It reads the page, scans the
    `.dsp` files of each new GitHub repository in memory (one request per
    second, nothing written to disk) and records in `harvest/projects.jsonl`
    the library functions and techniques each project uses.

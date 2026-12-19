@@ -22,10 +22,17 @@ they could inspire. New examples are then written by hand (or by an agent)
 from that report, following AGENTS.md.
 
 Usage:
-    scripts/harvest.py [--page PATH] [--limit N] [--max-files N]
+    scripts/harvest.py [--page PATH] [--limit N] [--max-files N] [--new-only]
                        [--rescan ANCHOR...] [--report-only] [--dry-run]
 
-    --limit N       scan at most N new entries in this run (default 20)
+    Entries added to the page since the last run (found by a git diff of the
+    page against the commit saved in harvest/last-page-commit) are scanned
+    first, all of them; the rest of the run takes entries from the backlog,
+    the entries never scanned, in the order of the page.
+
+    --new-only      scan only the entries added since the last run
+    --limit N       scan at most N entries in this run, new ones included
+                    (default 20; the new entries are always all scanned)
     --max-files N   read at most N .dsp files per repository (default 25)
     --rescan A...   scan these anchors again (a project that changed)
     --report-only   rewrite COVERAGE.md from the saved state, no network
@@ -48,6 +55,8 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLES = os.path.join(ROOT, "examples")
 STATE = os.path.join(ROOT, "harvest", "projects.jsonl")
+LAST = os.path.join(ROOT, "harvest", "last-page-commit")
+LOCK = os.path.join(ROOT, "harvest", ".lock")
 REPORT = os.path.join(ROOT, "harvest", "COVERAGE.md")
 PAGE = os.path.expanduser(
     "~/Developpements/faustwebsite/mkdocs/docs/community/powered-by-faust.md")
@@ -130,11 +139,10 @@ def strip_links(md):
     return re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
 
 
-def parse_page(path):
+def parse_page(text):
     """Entries of the page: one per ### or #### heading after the map."""
     entries, section, cur = [], None, None
-    for line in open(path, encoding="utf-8"):
-        line = line.rstrip("\n")
+    for line in text.split("\n"):
         m = re.match(r"^(#{2,4}) (.*)$", line)
         if m:
             level, title = len(m.group(1)), m.group(2).strip()
@@ -229,6 +237,21 @@ def scan(entry, max_files):
     rec["techniques"] = dict(techniques.most_common())
     rec["categories"] = guess_categories(strip_links(entry["text"]), calls)
     return rec
+
+
+def git(page, *args):
+    p = subprocess.run(["git", "-C", os.path.dirname(page)] + list(args),
+                       capture_output=True, text=True)
+    return p.stdout if p.returncode == 0 else None
+
+
+def page_at(page, commit):
+    """The page as it was at a commit of its repository, or None."""
+    top = (git(page, "rev-parse", "--show-toplevel") or "").strip()
+    if not top or not commit:
+        return None
+    return git(page, "show", "%s:%s" % (commit, os.path.relpath(os.path.realpath(page),
+                                                                   os.path.realpath(top))))
 
 
 def load_state():
@@ -327,16 +350,38 @@ def main(argv):
         report(state, [])
         print("wrote", os.path.relpath(REPORT, ROOT))
         return 0
-    entries = parse_page(page)
-    todo = [e for e in entries if e["anchor"] not in state or e["anchor"] in rescan][:limit]
-    left = len([e for e in entries if e["anchor"] not in state]) - len(
-        [e for e in todo if e["anchor"] not in state])
+    entries = parse_page(open(page, encoding="utf-8").read())
+    # entries added to the page since the last run that saw it whole come first,
+    # then the backlog in the order of the page
+    last = open(LAST).read().strip() if os.path.exists(LAST) else None
+    old = page_at(page, last)
+    known = {e["anchor"] for e in parse_page(old)} if old else None
+    new = [e for e in entries if known is not None and e["anchor"] not in known
+           and e["anchor"] not in state]
+    backlog = [e for e in entries if e["anchor"] not in state and e not in new]
+    again = [e for e in entries if e["anchor"] in rescan and e["anchor"] in state]
+    todo = new + again + ([] if "--new-only" in argv else backlog[:max(0, limit - len(new))])
+    left = len(backlog) - len([e for e in todo if e in backlog])
+    print("%d entries on the page, %d new since %s, %d in the backlog"
+          % (len(entries), len(new), (last or "no previous run")[:10], len(backlog)))
     if "--dry-run" in argv:
         for e in todo:
-            print("%-40s %-32s %s" % (e["anchor"], e["section"][:32], github_repo(e) or "-"))
-        print("%d entries on the page, %d to scan in this run, %d left after it"
-              % (len(entries), len(todo), left))
+            print("%s %-40s %-32s %s" % ("+" if e in new else " ", e["anchor"],
+                                         e["section"][:32], github_repo(e) or "-"))
+        print("%d to scan in this run, %d left in the backlog after it" % (len(todo), left))
         return 0
+    if os.path.exists(LOCK):
+        print("another harvest.py is running (%s): try again when it ends" % LOCK)
+        return 1
+    os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+    open(LOCK, "w").write(str(os.getpid()))
+    try:
+        return run(page, todo, state, max_files, left)
+    finally:
+        os.remove(LOCK)
+
+
+def run(page, todo, state, max_files, left):
     done = []
     for e in todo:
         r = scan(e, max_files)
@@ -346,7 +391,14 @@ def main(argv):
         print("%-40s %-15s %3s dsp  %s" % (r["anchor"], r["status"][:15],
                                            r.get("dsp_files", "-"), ", ".join(r["categories"][:3])))
     report(state, done)
-    print("\n%d scanned, %d entries left for later runs; report in %s"
+    # remember the page's commit: the next run takes the entries added after it
+    # as new (the entries not scanned yet stay in the backlog)
+    head = (git(page, "rev-parse", "HEAD") or "").strip()
+    committed = page_at(page, head)
+    if committed:
+        with open(LAST, "w") as fh:
+            fh.write(head + "\n")
+    print("\n%d scanned, %d entries left in the backlog; report in %s"
           % (len(done), left, os.path.relpath(REPORT, ROOT)))
     return 0
 
