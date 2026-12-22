@@ -4,7 +4,8 @@
 For every .dsp file (all of examples/ by default, or the paths given):
 
 1. compile it with the reference compiler, `faust -lang cpp`, and keep its
-   warnings;
+   warnings (with `faust-rs` for a file that declares `compiler "faust-rs"`:
+   it uses a primitive faust does not have, such as `ondemand`);
 2. read its number of inputs and outputs and its controls (`faust -json`);
 3. render one second with `faustprobe --double`: an instrument with
    `[nvoices:N]` plays one note, a program with a `gate` button gets
@@ -65,29 +66,34 @@ def check(path):
     res["meta"] = meta
     d = os.path.dirname(path)
 
-    # 1. reference compiler
-    code, out, err = run(["faust", "-I", d, "-lang", "cpp", "-o", os.devnull, path])
+    # 1. reference compiler, or faust-rs when the file asks for it
+    faust = meta.get("compiler", "faust")
+    if faust not in ("faust", "faust-rs"):
+        res["errors"].append('declare compiler: "faust" or "faust-rs", not "%s"' % faust)
+        return res
+    res["compiler"] = faust
+    code, out, err = run([faust, "-I", d, "-lang", "cpp", "-o", os.devnull, path])
     if code != 0:
-        res["errors"].append("faust: " + (err.strip() or out.strip())[:2000])
+        res["errors"].append(faust + ": " + (err.strip() or out.strip())[:2000])
         return res
     if err.strip():
-        res["warnings"].append("faust: " + err.strip()[:500])
+        res["warnings"].append(faust + ": " + err.strip()[:500])
     # an instrument's `effect` is compiled too (faustprobe runs it with --nvoices)
     if re.search(r"^\s*effect\s*=", src, re.M):
-        code, out, err = run(["faust", "-I", d, "-pn", "effect", "-lang", "cpp", "-o", os.devnull, path])
+        code, out, err = run([faust, "-I", d, "-pn", "effect", "-lang", "cpp", "-o", os.devnull, path])
         if code != 0:
-            res["errors"].append("faust -pn effect: " + (err.strip() or out.strip())[:2000])
+            res["errors"].append(faust + " -pn effect: " + (err.strip() or out.strip())[:2000])
             return res
 
     # 2. io and controls
     with tempfile.TemporaryDirectory() as tmp:
-        code, out, err = run(["faust", "-I", d, "-json", "-O", tmp, "-o", "x.cpp", path])
+        code, out, err = run([faust, "-I", d, "-json", "-O", tmp, "-o", "x.cpp", path])
         js = None
         for f in os.listdir(tmp):
             if f.endswith(".json"):
                 js = json.load(open(os.path.join(tmp, f)))
     if js is None:
-        res["errors"].append("faust -json produced nothing: " + err.strip()[:500])
+        res["errors"].append(faust + " -json produced nothing: " + err.strip()[:500])
         return res
     res["inputs"], res["outputs"] = js.get("inputs", 0), js.get("outputs", 0)
     items = ui_items(js.get("ui", []), [])
@@ -163,6 +169,7 @@ def main(argv):
                     "description": m.get("description"),
                     "tags": [t.strip() for t in m.get("tags", "").split(",") if t.strip()],
                     "license": m.get("license"),
+                    "compiler": r.get("compiler", "faust"),
                     "inputs": r.get("inputs"),
                     "outputs": r.get("outputs"),
                     "controls": r.get("controls", []),

@@ -47,6 +47,8 @@ import("stdfaust.lib");
 - `declare license "MIT"`, unless a library function used is GPL, LGPL or
   AGPL: then the license of that function (look it up with
   `faustlib.py show`), and say so in the header comment.
+- A program that needs faust-rs (`ondemand`) adds `declare compiler
+  "faust-rs";` and says so in its header comment.
 - Instruments add `declare options "[midi:on][nvoices:8]";` and use the
   standard `freq`, `gain` and `gate` controls (see `interfaces/`).
 
@@ -124,7 +126,30 @@ whatever their license.
   `re.jpverb`, `re.greyhole`) make `faust -lang cpp` warn about rounding
   drift in single precision: use `os.osc` or a latched, low-passed
   `no.noise` instead.
-- `ondemand` is not in faust 2.98 ("undefined symbol").
+- `ondemand` is not in faust 2.98 ("undefined symbol"), and `faust -json`
+  fails on it too: a file that uses it declares `compiler "faust-rs"`, and
+  `check.py` compiles and lists its controls with faust-rs
+  (`synthesizers/subtractive/on-demand-layer.dsp`).
+- `ba.if`, `select2` and `ba.selectn` compute every branch on every sample
+  and keep one: putting a costly branch behind a switch saves nothing. Only
+  `ondemand` (faust-rs) skips the computation.
+- Inside `ondemand(C)`, `'`, `@` and `~` advance only on the samples where
+  the body runs, its inputs are read on those samples and its outputs are
+  held in between. An edge (`gate > gate'`) or an envelope computed inside
+  misses what happened while it did not run: compute it outside and pass it
+  in, or put the event in the clock. A held output goes on as a DC offset:
+  multiply it outside by what switches it.
+- Controls are single-precision floats in most hosts: an integer above 2^24
+  (a 31-bit random state, a large sample count) does not survive them.
+  Split it in two `nentry` (`hi * 65536 + lo`), and give a fraction a step
+  of 1/2^24.
+- A phasor's wrap tested as `ph < ph'` never fires at an increment of 1
+  (a rate equal to the sample rate): `ma.frac` keeps the phase at 0. Test
+  the sum before the wrap, `ph' + inc >= 1`.
+- To take a value from the host once, not on every sample (a voice handed
+  the phase of a shared LFO), toggle a hidden control and read the value
+  when it changes: `sync = t != t'; p0 = ba.if(sync, phaseIn, p)` in the
+  recursion.
 - A soundfile that is not in the repository renders silence: no soundfile
   example until one is added with a sound.
 - A parameter named like a primitive (`floor`, `min`...) turns the function
@@ -155,7 +180,9 @@ scripts/check.py --index --quiet                  # everything, rewrites index.j
 ```
 
 `check.py` compiles with `faust -lang cpp` (warnings are shown), reads the
-inputs, outputs and controls with `faust -json`, and renders one second with
+inputs, outputs and controls with `faust -json` (both with `faust-rs` for a
+file that declares `compiler "faust-rs"`, which only a primitive faust lacks
+justifies), and renders one second with
 `faustprobe --double` (white noise into effects, a note for `[nvoices:N]`
 instruments, `gate=1` for a `gate` button). The render must be finite and
 below a peak of 4.0. A file that fails, warns or is silent is fixed before it
