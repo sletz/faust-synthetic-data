@@ -61,7 +61,7 @@ with {
 // the input pair spread over the 8 lines with alternating signs
 inputSpread = _, _ <: par(i, N, *(sign(i)))
 with {
-    sign(i) = 1 - 2 * ((i / 2) % 2); // +, +, -, -, +, +, -, -
+    sign(i) = 1 - 2 * (int(i / 2) % 2); // +, +, -, -, +, +, -, -
 };
 
 // the network: the 8 feedback signals are added to the 8 inputs
