@@ -143,6 +143,22 @@ whatever their license.
   (a 31-bit random state, a large sample count) does not survive them.
   Split it in two `nentry` (`hi * 65536 + lo`), and give a fraction a step
   of 1/2^24.
+- An event that lasts one sample (`gate > gate'`, a button edge) is lost when
+  the block that reads it does not run on that sample. Keep it outside until
+  the block has run (`keep` in `control/control-rate-player.dsp`).
+- `ondemand(N)` with N > 1 runs its body N times in the sample: `~` and `'`
+  then last 1/N of a sample, but `ma.SR` does not change. Divide frequencies
+  by N, for library filters too
+  (`effects/distortion/oversampled-saturating-filter.dsp`).
+- `/` is never an integer division: `(i / 2) % 2` gives 0, 0.5, 1, 1.5.
+  Write `int(i / 2) % 2`. And a division by a constant is compiled as a
+  product by its inverse, so `int(ma.SR / 48000 * n)` can fall one short at
+  48 kHz: write `int(ma.SR * n / 48000 + 0.5)`.
+- A band-pass biquad written with `sin(w) / (2 * Q)` is unstable above half
+  the sample rate, where `sin(w)` is negative. Muting its output is not
+  enough, its state still grows: give it no input, or bound its frequency.
+- A leading `:>` in parentheses (`(:> _)`) is a syntax error: write
+  `(si.bus(n) :> _)`. `outputs` and `inputs` are keywords too.
 - A phasor's wrap tested as `ph < ph'` never fires at an increment of 1
   (a rate equal to the sample rate): `ma.frac` keeps the phase at 0. Test
   the sum before the wrap, `ph' + inc >= 1`.

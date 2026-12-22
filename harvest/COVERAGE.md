@@ -1,6 +1,6 @@
 # Coverage of the corpus against Powered by Faust
 
-Written by `scripts/harvest.py` on 2026-12-22. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 230.
+Written by `scripts/harvest.py` on 2026-12-22. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 240.
 
 The projects are a source of ideas, never of code: write new, original examples for the gaps below, following AGENTS.md.
 
@@ -13,24 +13,24 @@ Projects whose text or code points to the category, against examples in it. The 
 | `synthesizers/oscillators` | 199 | 11 | 18.1 |
 | `interfaces` | 200 | 14 | 14.3 |
 | `effects/delays` | 132 | 10 | 13.2 |
-| `control` | 152 | 12 | 12.7 |
 | `analysis` | 91 | 7 | 13.0 |
-| `effects/reverbs` | 133 | 11 | 12.1 |
 | `effects/filters-and-eq` | 134 | 12 | 11.2 |
-| `effects/dynamics` | 118 | 11 | 10.7 |
-| `effects/distortion` | 73 | 8 | 9.1 |
+| `control` | 152 | 14 | 10.9 |
+| `effects/reverbs` | 133 | 13 | 10.2 |
+| `effects/dynamics` | 118 | 12 | 9.8 |
 | `effects/amps-and-pedals` | 85 | 10 | 8.5 |
 | `synthesizers/drums` | 52 | 6 | 8.7 |
 | `effects/modulation` | 65 | 8 | 8.1 |
+| `effects/distortion` | 73 | 10 | 7.3 |
 | `effects/spectral` | 41 | 6 | 6.8 |
-| `synthesizers/fm-and-pm` | 39 | 6 | 6.5 |
+| `synthesizers/fm-and-pm` | 39 | 7 | 5.6 |
 | `spatial` | 43 | 8 | 5.4 |
 | `utilities` | 47 | 9 | 5.2 |
-| `physical-models/percussion-modal` | 37 | 8 | 4.6 |
 | `synthesizers/additive-and-organ` | 28 | 6 | 4.7 |
 | `effects/pitch-and-time` | 26 | 6 | 4.3 |
-| `physical-models/strings` | 32 | 8 | 4.0 |
+| `physical-models/percussion-modal` | 37 | 9 | 4.1 |
 | `synthesizers/subtractive` | 28 | 7 | 4.0 |
+| `physical-models/strings` | 32 | 9 | 3.6 |
 | `physical-models/winds-and-brass` | 21 | 6 | 3.5 |
 | `generative` | 26 | 10 | 2.6 |
 | `synthesizers/granular` | 12 | 5 | 2.4 |
@@ -108,25 +108,25 @@ Projects whose text or code points to the category, against examples in it. The 
 
 | technique | projects | examples |
 | :--- | ---: | ---: |
-| recursion (~) | 212 | 129 |
-| delay (@) | 96 | 17 |
+| recursion (~) | 212 | 137 |
+| delay (@) | 96 | 18 |
 | rdtable | 51 | 12 |
 | rwtable | 16 | 4 |
 | waveform | 26 | 4 |
 | soundfile | 11 | 2 |
-| ondemand | 1 | 1 |
-| par/seq/sum/prod | 171 | 107 |
+| ondemand | 1 | 4 |
+| par/seq/sum/prod | 171 | 114 |
 | pattern matching (case) | 8 | 4 |
-| with block | 247 | 170 |
+| with block | 247 | 180 |
 | letrec | 17 | 1 |
 | environment | 22 | 2 |
-| polyphony (nvoices) | 18 | 60 |
+| polyphony (nvoices) | 18 | 64 |
 | effect definition | 23 | 7 |
-| MIDI metadata | 44 | 63 |
+| MIDI metadata | 44 | 67 |
 | sensor metadata (acc/gyr) | 12 | 2 |
 | hardware metadata | 8 | 2 |
-| bargraph | 92 | 40 |
-| attach | 64 | 27 |
+| bargraph | 92 | 42 |
+| attach | 64 | 29 |
 | ffunction/fvariable | 31 | 1 |
 | route | 15 | 1 |
 
