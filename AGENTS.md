@@ -157,6 +157,19 @@ whatever their license.
 - A band-pass biquad written with `sin(w) / (2 * Q)` is unstable above half
   the sample rate, where `sin(w)` is negative. Muting its output is not
   enough, its state still grows: give it no input, or bound its frequency.
+- The derivative of a law that is not 0 at rest (the flux in front of a
+  pickup) clicks on the first sample: `phi'` is 0 there. Write
+  `f(x) - f(x')`, not `phi - phi'`, which is also silent when another
+  parameter of `f` moves
+  (`physical-models/percussion-modal/tine-piano-magnetic-pickup.dsp`).
+- The gain of `pm.modeFilter` is referred to 44.1 kHz: struck by a pulse of
+  area 1, it rings half as loud at 88.2 kHz. Multiply the pulse by
+  `ma.SR / 44100`, and compare the loudness at two sample rates.
+- An implicit equation solved with a fixed number of Newton steps must be
+  compared with its exact solution over the whole range of the controls: it
+  can be right to 1e-14 nearly everywhere and wrong by volts on two samples,
+  at a corner of the curve. Start on the right branch, and keep bounds
+  (`effects/distortion/crossover-distortion-feedback.dsp`).
 - A leading `:>` in parentheses (`(:> _)`) is a syntax error: write
   `(si.bus(n) :> _)`. `outputs` and `inputs` are keywords too.
 - A phasor's wrap tested as `ph < ph'` never fires at an increment of 1

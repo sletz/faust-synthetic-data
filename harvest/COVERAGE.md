@@ -1,6 +1,6 @@
 # Coverage of the corpus against Powered by Faust
 
-Written by `scripts/harvest.py` on 2026-12-22. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 240.
+Written by `scripts/harvest.py` on 2026-12-25. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 249.
 
 The projects are a source of ideas, never of code: write new, original examples for the gaps below, following AGENTS.md.
 
@@ -14,23 +14,23 @@ Projects whose text or code points to the category, against examples in it. The 
 | `interfaces` | 200 | 14 | 14.3 |
 | `effects/delays` | 132 | 10 | 13.2 |
 | `analysis` | 91 | 7 | 13.0 |
-| `effects/filters-and-eq` | 134 | 12 | 11.2 |
-| `control` | 152 | 14 | 10.9 |
+| `effects/filters-and-eq` | 134 | 13 | 10.3 |
 | `effects/reverbs` | 133 | 13 | 10.2 |
 | `effects/dynamics` | 118 | 12 | 9.8 |
+| `control` | 152 | 16 | 9.5 |
 | `effects/amps-and-pedals` | 85 | 10 | 8.5 |
 | `synthesizers/drums` | 52 | 6 | 8.7 |
-| `effects/modulation` | 65 | 8 | 8.1 |
-| `effects/distortion` | 73 | 10 | 7.3 |
+| `effects/distortion` | 73 | 11 | 6.6 |
+| `effects/modulation` | 65 | 10 | 6.5 |
 | `effects/spectral` | 41 | 6 | 6.8 |
 | `synthesizers/fm-and-pm` | 39 | 7 | 5.6 |
 | `spatial` | 43 | 8 | 5.4 |
 | `utilities` | 47 | 9 | 5.2 |
-| `synthesizers/additive-and-organ` | 28 | 6 | 4.7 |
 | `effects/pitch-and-time` | 26 | 6 | 4.3 |
-| `physical-models/percussion-modal` | 37 | 9 | 4.1 |
 | `synthesizers/subtractive` | 28 | 7 | 4.0 |
+| `synthesizers/additive-and-organ` | 28 | 7 | 4.0 |
 | `physical-models/strings` | 32 | 9 | 3.6 |
+| `physical-models/percussion-modal` | 37 | 11 | 3.4 |
 | `physical-models/winds-and-brass` | 21 | 6 | 3.5 |
 | `generative` | 26 | 10 | 2.6 |
 | `synthesizers/granular` | 12 | 5 | 2.4 |
@@ -94,7 +94,6 @@ Projects whose text or code points to the category, against examples in it. The 
 | `pm.clarinetModel` | 3 | 0 |
 | `an.peak_envelope` | 3 | 0 |
 | `ma.MAX` | 3 | 0 |
-| `ro.crossNM` | 3 | 0 |
 | `ef.dryWetMixer` | 3 | 0 |
 | `pm.nylonGuitar` | 3 | 0 |
 | `so.loop` | 3 | 0 |
@@ -103,29 +102,30 @@ Projects whose text or code points to the category, against examples in it. The 
 | `ba.line` | 3 | 0 |
 | `pm.basicBlock` | 3 | 0 |
 | `no.pink_filter` | 3 | 0 |
+| `pm.impulseExcitation` | 3 | 0 |
 
 ## Techniques
 
 | technique | projects | examples |
 | :--- | ---: | ---: |
-| recursion (~) | 212 | 137 |
+| recursion (~) | 212 | 144 |
 | delay (@) | 96 | 18 |
 | rdtable | 51 | 12 |
 | rwtable | 16 | 4 |
 | waveform | 26 | 4 |
 | soundfile | 11 | 2 |
 | ondemand | 1 | 4 |
-| par/seq/sum/prod | 171 | 114 |
+| par/seq/sum/prod | 171 | 121 |
 | pattern matching (case) | 8 | 4 |
-| with block | 247 | 180 |
+| with block | 247 | 188 |
 | letrec | 17 | 1 |
 | environment | 22 | 2 |
-| polyphony (nvoices) | 18 | 64 |
+| polyphony (nvoices) | 18 | 66 |
 | effect definition | 23 | 7 |
-| MIDI metadata | 44 | 67 |
+| MIDI metadata | 44 | 70 |
 | sensor metadata (acc/gyr) | 12 | 2 |
 | hardware metadata | 8 | 2 |
-| bargraph | 92 | 42 |
+| bargraph | 92 | 43 |
 | attach | 64 | 29 |
 | ffunction/fvariable | 31 | 1 |
 | route | 15 | 1 |
