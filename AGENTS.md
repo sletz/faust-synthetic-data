@@ -74,6 +74,64 @@ import("stdfaust.lib");
 - Keep a file under about 150 lines. A program long enough to need more is
   welcome when it is a complete instrument or effect.
 
+## Environments
+
+`environment { ... }` groups definitions under one name. Its fields are read
+with a dot, and `e[name = value;]` is the same environment with some of them
+replaced: whatever depends on them follows. It costs nothing at run time (the
+generated code is the same).
+
+```faust
+rotor = environment {
+    speed = select2(fast, slow, quick) : si.smooth(ba.tau2pole(inertia));
+    heard(mic) = ...;
+};
+horn = rotor[slow = 0.83; quick = 6.7; inertia = 0.7;];
+drum = rotor[slow = 0.67; quick = 5.9; inertia = 3.5;];
+process = _ <: horn.heard(0), drum.heard(0) :> _;
+```
+
+Use one when the program has a **thing** with a name, settings and parts:
+
+- several of a kind with other settings: rotors, tracks, operators, voices
+  (`effects/modulation/rotary-speaker.dsp`, `control/euclidean-rhythms.dsp`,
+  `synthesizers/fm-and-pm/four-operator-fm.dsp`);
+- a record that would be read by position otherwise: `ba.take(3, params)`, a
+  tuple taken apart with `_, !, !`, or parallel lists of the same length;
+- a block with several results that others read by name: `line.gate`,
+  `line.key` (`control/accent-slide-sequencer.dsp`);
+- a setting that is a function: the voice of a track, the pattern of a
+  sequencer;
+- presets and namespaces (`utilities/preset-bank.dsp`).
+
+Do not use one for a single chain, for the internal variables of one function
+(that is what `with { }` is for), or to wrap a whole program. Keep examples in
+the other styles too: `case` returning a tuple
+(`physical-models/percussion-modal/djembe-pattern-player.dsp`), lists with
+`ba.take`, functions of an index. When an example is restructured, its
+controls and its samples stay the same: check with `faustprobe --compare`.
+
+Checked with faust and faust-rs:
+
+- **A misspelt setting is silent**: `e[gian = 0;]` compiles and changes
+  nothing. Leave a setting that every use must give without a default value:
+  forgotten or misspelt, it is then an `undefined symbol`. Give defaults to
+  what is meant to be reused with few changes, and say what they are.
+- A replacement also reaches the names that the environment takes from outside,
+  not only its own fields. And `e.g` finds a `g` defined outside of `e`: it is
+  not an error.
+- The value is read where the brackets are written: in `e[a = a + 1;]` the
+  second `a` is that of the program, not the field.
+- `e[...]` is again an environment: it can be named, replaced again, passed to
+  a function that reads its fields (`sound(player) = ... player.gate ...`),
+  returned by a function or a pattern (`track(n) = environment { ... };`), kept
+  in a list and taken with `ba.take`.
+- It exists at compile time only: `select2(x, e1, e2).a` does not compile.
+  Choose among the fields: `select2(x, e1.a, e2.a)`.
+- What is local to a `with { }` inside a field can be neither read nor replaced.
+- Two uses with the same settings are one computation; other settings make a
+  second one, with its own state.
+
 ## Enriching the corpus from Powered by Faust
 
 The projects of <https://faust.grame.fr/community/powered-by-faust/> are a
@@ -117,6 +175,8 @@ whatever their license.
 - Some names are keywords or library prefixes and do not compile as
   definitions: `waveform`, `lowest`, `component`, `control`, `route`, `library`, `environment`,
   and the two-letter prefixes of `stdfaust.lib` (`dm`, `fi`, `os`...).
+  The iterators `par`, `seq`, `sum` and `prod` cannot name a parameter
+  either (`seq` for a sequencer is a syntax error).
 - Unnormalized gains: `fi.svf.bp` peaks at Q, `re.stereo_freeverb` has a wet
   gain near 9, `pm.SFFormantModelBP` peaks between 0.8 and 9: scale them.
 - `sy.fm` takes frequency deviations in Hz, not modulation indices.

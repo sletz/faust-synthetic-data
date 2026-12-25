@@ -115,11 +115,11 @@ Projects whose text or code points to the category, against examples in it. The 
 | waveform | 26 | 4 |
 | soundfile | 11 | 2 |
 | ondemand | 1 | 4 |
-| par/seq/sum/prod | 171 | 121 |
+| par/seq/sum/prod | 171 | 120 |
 | pattern matching (case) | 8 | 4 |
-| with block | 247 | 188 |
+| with block | 247 | 187 |
 | letrec | 17 | 1 |
-| environment | 22 | 2 |
+| environment | 22 | 6 |
 | polyphony (nvoices) | 18 | 66 |
 | effect definition | 23 | 7 |
 | MIDI metadata | 44 | 70 |

@@ -16,8 +16,9 @@
 // Techniques: the routing is a table of 0/1 weights per algorithm, read with
 // ba.selectn(8, algorithm, ...) for each possible connection, so that one
 // signal graph serves all algorithms; feedback with ~ and a two-sample
-// average; os.lf_sawpos phases and phase modulation; en.adsr per operator
-// inside tgroup tabs.
+// average; os.lf_sawpos phases and phase modulation; one environment for an
+// operator, with its controls in a tgroup tab, whose start values are replaced
+// between brackets: the patch reads one line per operator.
 
 declare name "Four-Operator FM";
 declare description "Four-operator FM synth with eight selectable algorithms, per-operator envelopes and operator feedback";
@@ -25,7 +26,7 @@ declare category "synthesizers/fm-and-pm";
 declare tags "fm, four operator, algorithm, feedback, phase modulation, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -37,27 +38,28 @@ gate = button("gate");
 algorithm = nentry("h:[0]Global/[0]Algorithm", 0, 0, 7, 1) : int;
 feedback  = hslider("h:[0]Global/[1]Feedback", 0.3, 0, 1.5, 0.01) : si.smoo;
 
-// default patch: a bright electric bass / brass on algorithm 0
-defRatio(i) = ba.take(i, (1, 1, 2, 1));
-defLevel(i) = ba.take(i, (1, 0.5, 0.35, 0.25));
-defDecay(i) = ba.take(i, (1.5, 0.8, 0.5, 0.3));
-defSus(i)   = ba.take(i, (0.6, 0.3, 0.2, 0.1));
-
-// controls of operator i, in one tab per operator
-opGroup(i, x) = tgroup("[1]Operators", vgroup("Op %i", x));
-ratio(i)   = opGroup(i, hslider("[0]Ratio", defRatio(i), 0.5, 16, 0.01));
-level(i)   = opGroup(i, hslider("[1]Level", defLevel(i), 0, 1, 0.01)) : si.smoo;
-attack(i)  = opGroup(i, hslider("[2]Attack [unit:s]", 0.002, 0.001, 3, 0.001));
-decay(i)   = opGroup(i, hslider("[3]Decay [unit:s]", defDecay(i), 0.01, 6, 0.01));
-sustain(i) = opGroup(i, hslider("[4]Sustain", defSus(i), 0, 1, 0.01));
-release(i) = opGroup(i, hslider("[5]Release [unit:s]", 0.3, 0.01, 6, 0.01));
-
-twoPi = 2 * ma.PI;
 modScale = 2 * ma.PI;   // a modulator at level 1 shifts the phase by 2*pi
 
-// operator i with a phase-modulation input (radians), scaled by its envelope
-operator(i, pm) = sin(twoPi * os.lf_sawpos(freq * ratio(i)) + pm) * level(i) * env
-with { env = en.adsr(attack(i), decay(i), sustain(i), release(i), gate); };
+// Operator number i, as an environment, with its controls in a tab of its own.
+// `ratio`, `level`, `decay` and `sustain` are the start values of the controls,
+// given by the patch; `out(pm)` is its sound for a phase modulation in radians.
+operator(i) = environment {
+    tab(x) = tgroup("[1]Operators", vgroup("Op %i", x));
+    frequency = freq * tab(hslider("[0]Ratio", ratio, 0.5, 16, 0.01));
+    amplitude = tab(hslider("[1]Level", level, 0, 1, 0.01)) : si.smoo;
+    env = en.adsr(tab(hslider("[2]Attack [unit:s]", 0.002, 0.001, 3, 0.001)),
+                  tab(hslider("[3]Decay [unit:s]", decay, 0.01, 6, 0.01)),
+                  tab(hslider("[4]Sustain", sustain, 0, 1, 0.01)),
+                  tab(hslider("[5]Release [unit:s]", 0.3, 0.01, 6, 0.01)), gate);
+
+    out(pm) = sin(2 * ma.PI * os.lf_sawpos(frequency) + pm) * amplitude * env;
+};
+
+// the patch, one line per operator: a bright electric bass / brass on algorithm 0
+op1 = operator(1)[ratio = 1; level = 1;    decay = 1.5; sustain = 0.6;];
+op2 = operator(2)[ratio = 1; level = 0.5;  decay = 0.8; sustain = 0.3;];
+op3 = operator(3)[ratio = 2; level = 0.35; decay = 0.5; sustain = 0.2;];
+op4 = operator(4)[ratio = 1; level = 0.25; decay = 0.3; sustain = 0.1;];
 
 // connection weights for algorithms 0..7
 w(list) = ba.selectn(8, algorithm, list);
@@ -74,9 +76,9 @@ car4 = w((0, 0, 0, 0, 0, 0, 0, 1));
 carriers = 1 + car2 + car3 + car4;
 
 // operator 4 modulates itself through the averaged previous output
-op4 = (operator(4) ~ (_ <: (_ + _') * 0.5 * feedback * modScale));
-op3 = operator(3, modScale * c43 * op4);
-op2 = operator(2, modScale * (c42 * op4 + c32 * op3));
-op1 = operator(1, modScale * (c41 * op4 + c31 * op3 + c21 * op2));
+s4 = op4.out ~ (_ <: (_ + _') * 0.5 * feedback * modScale);
+s3 = op3.out(modScale * c43 * s4);
+s2 = op2.out(modScale * (c42 * s4 + c32 * s3));
+s1 = op1.out(modScale * (c41 * s4 + c31 * s3 + c21 * s2));
 
-process = (op1 + car2 * op2 + car3 * op3 + car4 * op4) / carriers * gain * 0.25;
+process = (s1 + car2 * s2 + car3 * s3 + car4 * s4) / carriers * gain * 0.25;

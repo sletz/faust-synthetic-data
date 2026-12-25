@@ -15,7 +15,8 @@
 //              -> L, R
 // Techniques: fi.crossover2LR4 (4th-order Linkwitz-Riley), de.fdelay driven
 // by sin/cos of the rotor angle, os.lf_sawpos as the rotor angle, rotor
-// inertia as si.smooth with ba.tau2pole on the speed, par over the two mics.
+// inertia as si.smooth with ba.tau2pole on the speed, one environment for a rotor
+// whose settings are replaced between brackets to make the horn and the drum.
 
 declare name "Rotary Speaker";
 declare description "Rotating horn and drum cabinet with Doppler, amplitude modulation, two microphones and rotor inertia";
@@ -23,7 +24,7 @@ declare category "effects/modulation";
 declare tags "rotary, leslie, doppler, organ, crossover, stereo, modulation";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -35,32 +36,32 @@ crossFreq = hslider("h:[0]Rotary/[4]Crossover [unit:Hz] [scale:log]", 800, 300, 
 
 MAXDELAY = 2 ^ 10; // samples: the largest swing (1.2 ms) at 192 kHz is 231
 
-// rotor speeds in Hz (slow, fast), the time constant of their inertia,
-// their Doppler swing (ms between nearest and farthest) and their AM depth;
-// horn: light and fast; drum: heavy and slower
-horn = (0.83, 6.7, 0.7, 0.9, 0.5);   // swing: 2 x 15 cm radius / speed of sound
-drum = (0.67, 5.9, 3.5, 1.2, 0.3);   // swing: 2 x 20 cm radius / speed of sound
-
-// one rotor as heard by the microphone at angle `mic` (in turns)
-rotor(params, mic) = de.fdelay(MAXDELAY, delay) : *(gain)
-with {
-    slow    = ba.take(1, params);
-    quick   = ba.take(2, params);
-    inertia = ba.take(3, params);
-    swingMs = ba.take(4, params);
-    amDepth = ba.take(5, params);
-
+// A rotor, as an environment: `heard(mic)` is its sound for the microphone at
+// the angle `mic`, in turns. Its settings have no default value: a rotor that
+// forgets one, or misspells it, does not compile.
+//   slow, quick  its two speeds, Hz       inertia  time constant of a change, s
+//   swingMs      between the nearest and the farthest point, ms
+//   amDepth      how much quieter it is when it faces away
+rotor = environment {
     speed = select2(fast, slow, quick) : si.smooth(ba.tau2pole(inertia));
-    angle = 2 * ma.PI * (os.lf_sawpos(speed) + mic);
 
-    // the source comes closer (shorter delay) when it faces the microphone
-    delay = (1 - cos(angle)) * swingMs / 2 * ma.SR / 1000 + 1;
-    gain  = 1 - amDepth * (1 - cos(angle)) / 2;
+    heard(mic) = de.fdelay(MAXDELAY, delay) : *(gain)
+    with {
+        angle = 2 * ma.PI * (os.lf_sawpos(speed) + mic);
+        // the source comes closer (shorter delay) when it faces the microphone
+        delay = (1 - cos(angle)) * swingMs / 2 * ma.SR / 1000 + 1;
+        gain  = 1 - amDepth * (1 - cos(angle)) / 2;
+    };
 };
+
+// the horn is light and fast, the drum heavy and slower; the swing is twice the
+// radius (15 and 20 cm) over the speed of sound
+horn = rotor[slow = 0.83; quick = 6.7; inertia = 0.7; swingMs = 0.9; amDepth = 0.5;];
+drum = rotor[slow = 0.67; quick = 5.9; inertia = 3.5; swingMs = 1.2; amDepth = 0.3;];
 
 // one microphone: the horn and the drum at the same angle
 mic(m) = fi.crossover2LR4(crossFreq)
-       : (rotor(drum, m) : *(drumLevel)), (rotor(horn, m) : *(hornLevel))
+       : (drum.heard(m) : *(drumLevel)), (horn.heard(m) : *(hornLevel))
        :> *(0.8);
 
 process(l, r) = (l + r) / 2 <: mic(0), mic(micAngle);
