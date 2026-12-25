@@ -26,7 +26,7 @@ declare category "effects/amps-and-pedals";
 declare tags "booster, treble, germanium, transistor, pedal, guitar, high-pass";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -55,6 +55,7 @@ transistor(x) = select2(x > 0, x / (1 + abs(x) / 1.5), x / (1 + abs(x)));
 stage(x) = transistor(boost * x + bias) - transistor(bias);
 
 // DC blocker: removes the offset that the asymmetric curve creates
-dcBlock = _ <: _, mem : - : + ~ *(0.999);
+dcBlock(x) = x - x' : + ~ *(pole)
+with { pole = exp(-2 * ma.PI * 8 / ma.SR); };   // corner at 8 Hz
 
 process(x) = (x : highpass1(corner) : stage : dcBlock) + low * x : *(level);

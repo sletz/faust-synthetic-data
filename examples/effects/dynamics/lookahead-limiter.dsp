@@ -22,7 +22,7 @@ declare category "effects/dynamics";
 declare tags "limiter, brickwall, lookahead, mastering, stereo, true-peak, meter";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -43,7 +43,7 @@ neededGain(l, r) = min(1, ceiling / max(max(abs(l), abs(r)), 1e-9));
 // down at once, up with the release time constant
 releaseSmoother = loop ~ _
 with {
-    p = exp(-1 / (release * ma.SR));
+    p = ba.tau2pole(release);
     loop(previous, target) = min(target, p * previous + (1 - p) * target);
 };
 

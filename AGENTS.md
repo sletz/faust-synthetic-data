@@ -54,6 +54,10 @@ import("stdfaust.lib");
 
 ## Code
 
+- Write idiomatic Faust: [IDIOMS.md](IDIOMS.md) shows the forms to use and those
+  they replace. An idiom is added there with a program for each form, the label
+  that says what differs (`instead`, `wrong`, `fails`) and an example of the
+  corpus that uses it; then run `scripts/check_idioms.py --index`.
 - Look up every library function before calling it
   (`python3 -I ~/.claude/skills/faust-libraries/scripts/faustlib.py show fi.lowpass`):
   argument order, units (Hz or normalized, samples or seconds), constant or
@@ -279,5 +283,12 @@ is added. The one accepted warning is the single-precision drift of
 `os.oscrs` inside a library function the example exists to show (as in
 `reverbs/reverb-algorithm-selector.dsp`): its header must say so. `faustprobe` measures more (`--describe`, `--freqresp`, `--sweep`):
 use it when the behaviour matters (a filter's cutoff, a reverb's decay).
+
+`check.py` renders at one rate with the default controls. For what it does not
+see, a time written in samples, a control that clicks, a loop unstable at the end
+of a slider, run the suites of `faustcheck` on the files you wrote; the last
+section of `IDIOMS.md` says how, and how to read the verdicts. An example that is
+corrected or rewritten is compared with its previous version
+(`faustprobe --compare`), and its version number goes up.
 
 Do not commit without an explicit request.

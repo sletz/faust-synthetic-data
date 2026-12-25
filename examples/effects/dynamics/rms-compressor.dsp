@@ -23,7 +23,7 @@ declare category "effects/dynamics";
 declare tags "compressor, dynamics, rms, soft-knee, gain-reduction, feed-forward, meter";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -38,9 +38,6 @@ window    = comp(vslider("[5]RMS window [unit:ms]", 10, 1, 100, 0.1)) / 1000;
 makeup    = comp(vslider("[6]Makeup [unit:dB]", 3, 0, 24, 0.1)) : si.smoo;
 meter     = comp(vbargraph("[7]Gain reduction [unit:dB]", -30, 0));
 
-// pole of a one-pole filter with time constant tau (seconds)
-pole(tau) = exp(-1 / (max(tau, 1e-5) * ma.SR));
-
 // one-pole low-pass with a fixed pole
 onePole(p) = loop ~ _
 with {
@@ -48,7 +45,7 @@ with {
 };
 
 // level detector: running mean of x^2, in dB (10 log10 of a power)
-levelDb = _ <: * : onePole(pole(window)) : max(1e-12) : log10 : *(10);
+levelDb = _ <: * : onePole(ba.tau2pole(window)) : max(1e-12) : log10 : *(10);
 
 // static curve: gain change in dB (<= 0) for an input level in dB
 gainComputer(level) = select3(region, 0, kneeGain, lineGain)
@@ -66,7 +63,7 @@ ballistics = loop ~ _
 with {
     loop(previous, target) = p * previous + (1 - p) * target
     with {
-        p = select2(target < previous, pole(release), pole(attack));
+        p = select2(target < previous, ba.tau2pole(release), ba.tau2pole(attack));
     };
 };
 

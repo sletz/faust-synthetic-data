@@ -29,7 +29,7 @@ declare category "control";
 declare tags "motor, rotor, inertia, brake, parking, state machine, auto-pan, rotary";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -52,8 +52,8 @@ motor = turn ~ (_, _, _)
 with {
     turn(speed, angle, caught) = newSpeed, ma.frac(angle + newSpeed / ma.SR), held
     with {
-        tau   = ba.if(target > speed, up, down);
-        free  = target + (speed - target) * exp(0 - 1 / (tau * ma.SR));
+        pole  = ba.if(target > speed, ba.tau2pole(up), ba.tau2pole(down));
+        free  = target + (speed - target) * pole;
         left  = 1 - angle;                              // up to the front, ]0, 1]
         slower = free < HOLD * left;
         // the curve HOLD * left comes down on the speed of the rotor

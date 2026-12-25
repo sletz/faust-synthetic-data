@@ -65,7 +65,10 @@ declare author "faust-synthetic-data";
 declare license "MIT";
 ```
 
-The rules for writing an example are in [AGENTS.md](AGENTS.md).
+The rules for writing an example are in [AGENTS.md](AGENTS.md), and
+[IDIOMS.md](IDIOMS.md) shows how to write idiomatic Faust: each idiom has the
+form to write, the form it replaces and what differs between the two, checked by
+the compilers.
 
 ## Check and index
 
@@ -82,6 +85,16 @@ into effects, a note for polyphonic instruments, `gate=1` for a `gate`
 button). `index.jsonl` holds one line per example: path, category, name,
 description, tags, license, number of inputs and outputs, controls.
 
+```sh
+scripts/check_idioms.py               # the programs of IDIOMS.md
+scripts/check_idioms.py --index       # check them and rewrite idioms.jsonl
+```
+
+`check_idioms.py` needs `faust-rs` too. It compiles each program with both
+compilers and compares the two forms of an idiom sample by sample. `idioms.jsonl`
+holds one line per idiom: title, section, reason, the programs under their labels
+(`write`, `instead`, `wrong`, `fails`) and the examples that use it.
+
 ## Generating data from the seeds
 
 Some ways to turn the seeds into training data:
@@ -94,6 +107,8 @@ Some ways to turn the seeds into training data:
   more band, more voices), the library function used, or rewrite a library
   call from the primitives and the reverse, then check the result with
   `scripts/check.py`;
+- **rewrites**: the pairs of `idioms.jsonl`, and other programs rewritten the
+  same way; `faustprobe --compare` tells whether the sound is the same;
 - **repairs**: break an example (wrong argument order, a missing `~`, a
   signal count mismatch), keep the compiler's error, and pair it with the
   fix;

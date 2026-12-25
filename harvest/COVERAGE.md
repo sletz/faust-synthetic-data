@@ -1,6 +1,6 @@
 # Coverage of the corpus against Powered by Faust
 
-Written by `scripts/harvest.py` on 2026-12-25. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 249.
+Written by `scripts/harvest.py` on 2026-12-25. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 250.
 
 The projects are a source of ideas, never of code: write new, original examples for the gaps below, following AGENTS.md.
 
@@ -25,7 +25,7 @@ Projects whose text or code points to the category, against examples in it. The 
 | `effects/spectral` | 41 | 6 | 6.8 |
 | `synthesizers/fm-and-pm` | 39 | 7 | 5.6 |
 | `spatial` | 43 | 8 | 5.4 |
-| `utilities` | 47 | 9 | 5.2 |
+| `utilities` | 47 | 10 | 4.7 |
 | `effects/pitch-and-time` | 26 | 6 | 4.3 |
 | `synthesizers/subtractive` | 28 | 7 | 4.0 |
 | `synthesizers/additive-and-organ` | 28 | 7 | 4.0 |
@@ -108,16 +108,16 @@ Projects whose text or code points to the category, against examples in it. The 
 
 | technique | projects | examples |
 | :--- | ---: | ---: |
-| recursion (~) | 212 | 144 |
-| delay (@) | 96 | 18 |
+| recursion (~) | 212 | 145 |
+| delay (@) | 96 | 19 |
 | rdtable | 51 | 12 |
 | rwtable | 16 | 4 |
 | waveform | 26 | 4 |
 | soundfile | 11 | 2 |
 | ondemand | 1 | 4 |
-| par/seq/sum/prod | 171 | 120 |
+| par/seq/sum/prod | 171 | 121 |
 | pattern matching (case) | 8 | 4 |
-| with block | 247 | 187 |
+| with block | 247 | 188 |
 | letrec | 17 | 1 |
 | environment | 22 | 6 |
 | polyphony (nvoices) | 18 | 66 |

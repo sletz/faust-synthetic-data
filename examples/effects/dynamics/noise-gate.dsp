@@ -23,7 +23,7 @@ declare category "effects/dynamics";
 declare tags "gate, noise-gate, dynamics, hysteresis, hold, sidechain, expander";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -39,11 +39,7 @@ scHighPass = gate(vslider("[6]Sidechain HP [unit:Hz] [scale:log]", 80, 20, 1000,
 meter      = gate(vbargraph("[7]Gain [unit:dB]", -90, 0));
 
 // peak envelope: jumps to |x|, decays in 10 ms; then dB
-envelopeDb = fi.highpass(2, scHighPass) : abs : peak : max(1e-9) : ba.linear2db
-with {
-    p = exp(-1 / (0.01 * ma.SR));
-    peak = loop ~ _ with { loop(previous, x) = max(x, p * previous); };
-};
+envelopeDb = fi.highpass(2, scHighPass) : abs : max ~ *(ba.tau2pole(0.01)) : max(1e-9) : ba.linear2db;
 
 // 1 when open: opens above the threshold, stays open until the level falls
 // below threshold - hysteresis

@@ -24,7 +24,7 @@ declare category "effects/amps-and-pedals";
 declare tags "auto-wah, envelope filter, svf, envelope follower, funk, resonant filter";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -39,7 +39,7 @@ down        = checkbox("[7]Sweep down");
 mix         = hslider("[8]Mix", 1, 0, 1, 0.01) : si.smoo;
 
 // One-pole coefficient for a time constant in ms
-coef(ms) = exp(-1 / (ms * 0.001 * ma.SR));
+coef(ms) = ba.tau2pole(ms / 1000);
 
 // Peak follower: fast when rising, slow when falling
 follower(x) = abs(x) : (smoother ~ _)

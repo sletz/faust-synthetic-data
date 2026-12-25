@@ -25,7 +25,7 @@ declare category "effects/distortion";
 declare tags "distortion, wavefolder, west coast, folding, waveshaper, harmonics";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -51,7 +51,8 @@ with {
     cell(i) = 2 * pow(-1, i + 1) * (softplus(softness, m - t(i)) - softplus(softness, 0 - t(i)));
 };
 
-dcBlock = _ <: _, mem : - : + ~ *(0.9985);
+dcBlock(x) = x - x' : + ~ *(pole)
+with { pole = exp(-2 * ma.PI * 12 / ma.SR); };   // corner at 12 Hz
 
 onePoleLowpass(fc) = *(1 - p) : + ~ *(p)
 with {

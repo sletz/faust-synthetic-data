@@ -34,7 +34,7 @@ declare category "synthesizers/oscillators";
 declare tags "oscillator, sine, wavetable, rdtable, interpolation, precision, os.oscsin, os.osci";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -69,7 +69,7 @@ signal = sources : ba.selectn(6, source);
 error  = signal - (reference : ba.selectn(6, source));
 
 // peak error in dB, held and slowly released
-errMeter = abs(error) : max ~ *(0.9995) : max(1e-8) : ba.linear2db
+errMeter = abs(error) : max ~ *(ba.tau2pole(0.042)) : max(1e-8) : ba.linear2db
          : hbargraph("[4]Peak error [unit:dB]", -160, 0);
 
 out = select2(hearErr, signal, error * 100) : max(-1) : min(1);

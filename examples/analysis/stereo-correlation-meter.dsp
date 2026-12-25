@@ -20,14 +20,14 @@ declare category "analysis";
 declare tags "correlation, phase, stereo, balance, width, mid side, meter";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
 averaging = hslider("[0]Averaging [unit:ms]", 300, 20, 3000, 1) / 1000;
 
 // one-pole running average with time constant `averaging`
-pole = exp(-1 / (averaging * ma.SR));
+pole = ba.tau2pole(averaging);
 average = *(1 - pole) : + ~ *(pole);
 
 tiny = 1e-12; // keeps the ratios defined in silence

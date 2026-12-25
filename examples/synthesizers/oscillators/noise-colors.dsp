@@ -19,7 +19,7 @@ declare category "synthesizers/oscillators";
 declare tags "noise, white noise, pink noise, brown noise, velvet noise, generator";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -29,8 +29,11 @@ level   = hslider("[2]Level [unit:dB]", -12, -60, 0, 0.1) : ba.db2linear : si.sm
 
 white  = no.noise * 0.5;
 pink   = no.pink_noise_m * 0.5;
-// leaky integrator: the pole just below 1 keeps the walk from drifting away
-brown  = no.noise * 0.06 : (+ ~ *(0.997)) : fi.dcblocker;
+// leaky integrator: the pole just below 1 keeps the walk from drifting away; a
+// time constant and a gain in sqrt(1 - pole^2) give the same corner (23 Hz) and
+// the same level at every sample rate
+brown  = no.noise * 0.775 * sqrt(1 - pole ^ 2) : + ~ *(pole) : fi.dcblocker
+with { pole = ba.tau2pole(0.007); };
 violet = no.noise * 0.3 <: _ - _';
 
 // velvet noise: one impulse of random sign at a random place in each cell
