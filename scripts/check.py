@@ -14,7 +14,14 @@ For every .dsp file (all of examples/ by default, or the paths given):
 4. play a program that has a `gate` button for each value of its menus and
    checkboxes, pressed when the smoothed controls have settled: the first
    20 ms may not peak more than ATTACK times what follows. The default
-   render sees neither the other menus nor a click behind a smoothed level.
+   render sees neither the other menus nor a click behind a smoothed level;
+5. play chords of four notes at full velocity on an instrument with
+   `[nvoices:N]` (of N notes when it has fewer voices), in several registers:
+   the sum of the voices must stay below 0 dBFS (peak 1.0) with the default
+   controls. A program that reads a sound file is left out: faustprobe plays a
+   test sine in its place (`scripts/check_web.mjs --demo` plays the file).
+
+The files are checked several at a time.
 
 Usage:
     scripts/check.py [PATH...] [--index] [--quiet]
@@ -31,11 +38,16 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLES = os.path.join(ROOT, "examples")
 DECLARE = re.compile(r'^\s*declare\s+(\w+)\s+"((?:[^"\\]|\\.)*)"\s*;', re.M)
 ATTACK = 8.0  # the hardest attack of the corpus, that of a sampled hit, is at 4.6
+# four notes each, from low to high: the loudest register is not the same for all
+CHORDS = ((45, 57, 60, 64), (48, 55, 60, 64), (53, 57, 60, 65), (57, 60, 64, 69),
+          (60, 64, 67, 72), (69, 72, 76, 81))
+FULL_SCALE = 1.0
 PEAK = re.compile(r"# out(\d+): peak=(\S+) .* finite=(\w+)")
 
 
@@ -97,6 +109,21 @@ def attacks(path, items, gate):
             else:
                 peaks.append([max(float(p) for _, p, _ in PEAK.findall(out))])
     return [(what, a, b) for (what, _), a, b in zip(settings, *peaks)]
+
+
+def chords(path, voices):
+    """[(notes, peak)]: each chord held for 2.4 s at velocity 127, or raises RuntimeError."""
+    sr, found = 44100, []
+    on, off = sr // 10, sr * 5 // 2
+    for chord in CHORDS:
+        notes = chord[-voices:]
+        code, out, err = run(["faustprobe", "--double", "--quiet", "-I", os.path.dirname(path), "--in", "zero",
+                              "--nvoices", str(voices), "-n", str(off)]
+                             + [a for n in notes for a in ("--note", "%d:127@%d..%d" % (n, on, off))] + [path])
+        if code != 0:
+            raise RuntimeError((out + err).strip()[-1500:])
+        found.append((notes, max(float(p) for _, p, _ in PEAK.findall(out + err))))
+    return found
 
 
 def check(path):
@@ -186,6 +213,18 @@ def check(path):
         if hard:
             res["errors"] += hard
             return res
+
+    # 5. the sum of the voices
+    if res["mode"] == "poly" and '"type": "soundfile"' not in json.dumps(js):
+        try:
+            notes, peak = max(chords(path, min(4, int(m.group(1)))), key=lambda c: c[1])
+        except RuntimeError as e:
+            res["errors"].append("faustprobe: " + str(e))
+            return res
+        if peak >= FULL_SCALE:
+            res["errors"].append("the notes %s at velocity 127 peak at %.3g, not below %g: lower the output gain"
+                                 % (" ".join(map(str, notes)), peak, FULL_SCALE))
+            return res
     res["ok"] = True
     return res
 
@@ -202,8 +241,8 @@ def main(argv):
             files.append(a)
     files = sorted(os.path.abspath(f) for f in files)
     results, failed = [], 0
-    for f in files:
-        r = check(f)
+    pool = ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 2))
+    for r in pool.map(check, files):        # in the order of the files
         results.append(r)
         if not r["ok"]:
             failed += 1

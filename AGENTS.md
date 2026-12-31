@@ -180,11 +180,12 @@ whatever their license.
 - The compiler sorts the labels, and the order numbers in brackets, as text:
   `%i` gives 0, 1, 10, 11, 2, and `[9]` comes after `[99]`. Write `[%2i]%i`,
   which pads the order and leaves the path as it is.
-- A polyphonic instrument is measured on a chord, not on one note (which is all
-  `check.py` plays): a voice that peaks at 0.9 alone passes 2 with three. Keep
-  four notes at velocity 127 below 1. And an exciter made of a short noise
-  burst (`pm.strikeModel`, in `pm.djembe`) draws the level of each hit at
-  random, over 20 dB: measure thirty of them.
+- A polyphonic instrument is measured on a chord, not on one note: a voice that
+  peaks at 0.9 alone passes 2 with three. `check.py` wants four notes at
+  velocity 127 below 1: lower the output gain, after the limiter if there is
+  one. And an exciter made of a short noise burst (`pm.strikeModel`, in
+  `pm.djembe`) draws the level of each hit at random, over 20 dB: measure
+  thirty of them, `check.py` plays only a few.
 - Some names are keywords or library prefixes and do not compile as
   definitions: `waveform`, `lowest`, `component`, `control`, `route`, `round`, `library`,
   `environment`,
@@ -324,7 +325,11 @@ instruments, `gate=1` for a `gate` button). The render must be finite and
 below a peak of 4.0. An instrument with a `gate` button then plays a note for
 each value of its menus and checkboxes, once its smoothed controls have
 settled: the first 20 ms may not peak more than 8 times above the rest (the
-hardest attack of the corpus, a sampled hit, is at 4.6). A file that fails,
+hardest attack of the corpus, a sampled hit, is at 4.6). An instrument with
+`[nvoices:N]` also plays chords of four notes at velocity 127 in six registers,
+which must peak below 1.0; one that reads a sound file is left out, because
+faustprobe does not load it: `scripts/check_web.mjs --demo` lists it if it goes
+above full scale. A file that fails,
 warns or is silent is fixed before it is added. The one accepted warning is the
 single-precision drift of `os.oscrs` inside a library function the example
 exists to show (as in `reverbs/reverb-algorithm-selector.dsp`): its header must
