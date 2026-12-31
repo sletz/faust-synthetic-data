@@ -30,10 +30,10 @@ const INPUTS = {
     "effects/delays/ducking": ["guitar"], "effects/delays/comb": ["drums"], "effects/delays": ["keys"],
     "effects/distortion/brassy": ["trumpet"], "effects/distortion/polyphase": ["riff"],
     "effects/distortion/chebyshev": ["keys"], "effects/distortion/wavefolder": ["bass"],
-    "effects/distortion/oversampled": ["synth"], "effects/distortion/adaa": ["drums"],
+    "effects/distortion/tape": ["keys"], "effects/distortion/oversampled": ["synth"], "effects/distortion/adaa": ["drums"],
     "effects/distortion": ["riff"],
     "effects/dynamics/de-esser": ["voice"], "effects/dynamics/channel": ["voice"], "effects/dynamics": ["drums"],
-    "effects/filters-and-eq/fir": ["drums"], "effects/filters-and-eq/graphic": ["drums"],
+    "effects/filters-and-eq/hum": ["riff"], "effects/filters-and-eq/fir": ["drums"], "effects/filters-and-eq/graphic": ["drums"],
     "effects/filters-and-eq/exact": ["drums"], "effects/filters-and-eq/linkwitz": ["drums"],
     "effects/filters-and-eq": ["synth"],
     "effects/lo-fi/telephone": ["voice"], "effects/lo-fi/vinyl": ["keys"], "effects/lo-fi": ["drums"],
@@ -70,6 +70,8 @@ const TIPS = {
     "interfaces/mobile-sensors": "On a phone, allow the motion sensors, tilt it and shake it.",
     "utilities/channel-router": "Each input plays another instrument: choose a routing and watch the four outputs.",
     "utilities/routing-matrix": "Each input plays another instrument: turn the knobs and watch the four outputs.",
+    "effects/filters-and-eq/hum-remover": "Raise Test Hum: nothing is heard of it, until you bring Harmonics down to 1 or turn Listen on.",
+    "effects/delays/tape-varispeed-delay": "Move Speed while it plays: the echo bends, holds, and comes back one delay later.",
     "effects/filters-and-eq/graphic-eq-10band": "All the bands are flat: move the faders.",
     "effects/filters-and-eq/parametric-eq-4band": "All the bands are flat: raise a gain, then move its frequency.",
 };
@@ -198,12 +200,14 @@ const PHRASES = {
         .map(([t, n, d, v]) => [4 * k + t, r + n, d, v])) },
     beat: { beats: 8, notes: [[0, 0, .2, 115], [.75, 0, .2, 70], [1, 3, .2, 90], [2, 0, .2, 110], [2.5, 5, .2, 85], [3, 3, .2, 95], [3.5, 0, .2, 70],
         [4, 0, .2, 115], [4.75, 5, .2, 75], [5, 3, .2, 90], [5.5, 0, .2, 75], [6, 0, .2, 110], [6.5, 7, .2, 90], [7, 5, .2, 90], [7.5, 3, .2, 80]] },
+    // from the low keys to the high ones and back, softer then louder
+    swell: { beats: 16, notes: [-24, -17, -12, -5, 0, 7, 12, 19, 24, 19, 12, 7, 0, -5, -12, -24].map((n, k) => [k, n, 1.8, 24 + 13 * (k % 8)]) },
     pulse: { beats: 4, notes: [0, 1, 2, 3].map((t) => [t, 0, .5, 100]) },
     slow: { beats: 8, notes: [[0, 0, 2.6, 100], [4, 3, 2.6, 90]] },
     drop: { beats: 6, notes: [[0, 0, .5, 100]] },
 };
 const PHRASE_OF = {
-    "control/adsr": "pulse", "control/multi-stage": "slow", "control/rate-level": "slow", "control/modulation": "chords", "control": "line",
+    "control/adsr": "pulse", "control/multi-stage": "slow", "control/rate-level": "slow", "control/modulation": "chords", "control/keyboard": "swell", "control": "line",
     "interfaces/soundfile-sampler": "strike", "interfaces/eurorack": "beat", "interfaces/ui-layout": "slow", "interfaces/poly": "comp", "interfaces": "line",
     "physical-models/mass-interaction/bouncing": "drop", "physical-models/mass-interaction/membrane": "beat", "physical-models/mass-interaction/rattle": "strike",
     "physical-models/mass-interaction": "pluck",

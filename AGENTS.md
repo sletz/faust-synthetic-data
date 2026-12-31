@@ -171,7 +171,9 @@ whatever their license.
 - A bargraph whose output is dropped with `!` is removed as dead code: keep
   it with `attach(x, level : hbargraph(...))`.
 - `ba.take` does not index a list of lists such as `((a,b),(c,d))` in faust
-  2.98: use several flat lists.
+  2.98: use several flat lists. And a list put inside another is one element of
+  it: with `l = (2, 3)`, `ba.count((1, l, 4))` is 3. Write the long list, and
+  take the short one from it: `par(k, 2, ba.take(k + 2, l))`.
 - `ba.downSample(freq)` holds for `int(SR/freq)` samples: the reduced rate is
   the host rate divided by an integer.
 - `si.smoo` and `si.smooth` start from 0, not from the control's default: a
@@ -188,7 +190,7 @@ whatever their license.
   thirty of them, `check.py` plays only a few.
 - Some names are keywords or library prefixes and do not compile as
   definitions: `waveform`, `lowest`, `component`, `control`, `route`, `round`, `library`,
-  `environment`,
+  `environment`, `where`,
   and the two-letter prefixes of `stdfaust.lib` (`dm`, `fi`, `os`...).
   The iterators `par`, `seq`, `sum` and `prod` cannot name a parameter
   either (`seq` for a sequencer is a syntax error).
@@ -239,6 +241,11 @@ whatever their license.
   Write `int(i / 2) % 2`. And a division by a constant is compiled as a
   product by its inverse, so `int(ma.SR / 48000 * n)` can fall one short at
   48 kHz: write `int(ma.SR * n / 48000 + 0.5)`.
+- A large number that grows by small steps (a delay time in samples that is
+  integrated) loses them in single precision, and `x - x'` of a large smoothed
+  value is mostly rounding: a delay of 350 ms was wrong by 40 samples. Keep the
+  sum as a whole number and a fraction
+  (`effects/delays/tape-varispeed-delay.dsp`), and compare the two precisions.
 - `int(12 * ma.log2(2))` is 11: the logarithm falls just under the octave. Add
   0.5 to round, 0.000001 to count what has been passed.
 - `de.fdelay` interpolates on two samples: its loss depends on the fraction of
