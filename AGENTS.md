@@ -160,6 +160,7 @@ whatever their license.
    reproduce its code, structure or parameter values.
 4. Check with `scripts/check.py`, then rewrite the report with
    `scripts/harvest.py --report-only`.
+5. Update the demo page (see "Demo page" below).
 
 ## Pitfalls met while writing the corpus
 
@@ -330,10 +331,22 @@ and how to read the verdicts. An example that is corrected or rewritten is
 compared with its previous version (`faustprobe --compare`), and its version
 number goes up.
 
-The demo page (`web/`) holds the compiled examples. After an example is added,
-changed or removed, run `scripts/build_web.py`, then `scripts/check_web.mjs` and
-`scripts/check_web.mjs --demo`, and commit what they write with the example. An
-example that needs a special sound at its input, or a line of advice, gets it in
-`web/demo.js`.
+## Demo page
+
+<https://sletz.github.io/faust-synthetic-data/> plays every example. It is
+updated each time examples are added, changed or removed, in the same commit:
+
+```sh
+scripts/check.py --index --quiet  # first: the page lists what index.jsonl holds
+scripts/build_web.py              # compiles the examples, writes web/catalog.json
+scripts/check_web.mjs --demo      # renders what the page plays, writes web/levels.json
+scripts/check_web.mjs             # compares the modules with faustprobe
+scripts/build_web.py --check      # must say that web/ is up to date
+```
+
+The page is public as soon as `main` is pushed. An example that needs a special
+sound at its input, or a line of advice, gets it in `web/demo.js`. A new category
+gets a tab by itself; its title and its place among the tabs are at the top of
+`web/app.js`.
 
 Do not commit without an explicit request.

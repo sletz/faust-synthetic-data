@@ -28,6 +28,8 @@ Usage:
     --check   compile nothing, and say which files of web/ are older than
               their source, missing, or left by an example that is gone
 
+It stops when index.jsonl does not match the files of examples/.
+
 Exit status: 0 when everything compiles (or is up to date), 1 otherwise.
 """
 
@@ -279,6 +281,37 @@ def stale(entries):
         yield "web/catalog.json: missing"
 
 
+def unindexed(entries):
+    """The examples that index.jsonl does not hold, holds under another
+    description, or holds although they are gone."""
+    indexed = {e["path"]: e for e in entries}
+    found = set()
+    for folder, _, names in os.walk(os.path.join(ROOT, "examples")):
+        for n in names:
+            if n.endswith(".dsp"):
+                found.add(os.path.relpath(os.path.join(folder, n), ROOT))
+    for path in sorted(found ^ set(indexed)):
+        yield "%s: %s" % (path, "not in index.jsonl" if path in found else "in index.jsonl, but no such file")
+    for path in sorted(found & set(indexed)):
+        with open(os.path.join(ROOT, path)) as f:
+            src = f.read()
+        if any('"%s"' % indexed[path][k] not in src for k in ("name", "description")):
+            yield "%s: its name or description changed since index.jsonl was written" % path
+
+
+def unlevelled(entries):
+    """The examples whose loudness check_web.mjs --demo has not measured."""
+    try:
+        with open(os.path.join(ROOT, "web", "levels.json")) as f:
+            levels = json.load(f)
+    except OSError:
+        levels = {}
+    for e in entries:
+        with open(os.path.join(ROOT, e["path"])) as f:
+            if e["path"] not in levels and not native(f.read()):
+                yield "%s: no level, run scripts/check_web.mjs --demo" % e["path"]
+
+
 def main():
     args = sys.argv[1:]
     if any(a in ("-h", "--help") for a in args):
@@ -289,8 +322,12 @@ def main():
         sys.exit("unknown option %s (see --help)" % unknown[0])
     with open(os.path.join(ROOT, "index.jsonl")) as f:
         entries = [json.loads(line) for line in f]
+    lines = list(unindexed(entries))
+    if lines:
+        print("\n".join(lines))
+        sys.exit("run scripts/check.py --index --quiet first")
     if "--check" in args:
-        lines = list(stale(entries))
+        lines = list(stale(entries)) + list(unlevelled(entries))
         print("\n".join(lines) if lines else "web/ is up to date (%d examples)" % len(entries))
         return 1 if lines else 0
     paths = {os.path.relpath(os.path.abspath(a), ROOT) for a in args}

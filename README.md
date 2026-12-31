@@ -105,7 +105,7 @@ holds one line per idiom: title, section, reason, the programs under their label
 [The page](https://sletz.github.io/faust-synthetic-data/) of `web/` runs every
 example, compiled to WebAssembly. An instrument plays a phrase or the notes of
 the keyboard, an effect receives a loop, the microphone or a file of yours. After
-adding or changing an example:
+adding or changing an example, and `check.py --index`:
 
 ```sh
 scripts/build_web.py              # compile them again (about 5 s)

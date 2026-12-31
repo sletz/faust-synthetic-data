@@ -51,7 +51,7 @@ const INPUTS = {
 };
 
 /** The sounds of an effect: one for all its inputs, or one for each (each pair of the crossfader). */
-export const inputsOf = (e) => e.inputs ? pick(INPUTS, id(e)) : [];
+export const inputsOf = (e) => e.inputs ? pick(INPUTS, id(e)) || ["guitar"] : [];
 
 /** The names of the inputs, where they do not have the same role. */
 export const INPUT_NAMES = {

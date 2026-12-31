@@ -30,6 +30,8 @@ for (const e of catalog) {
     [e.tab, e.section] = e.category.split("/");
     e.words = `${e.name} ${e.description} ${e.tags.join(" ")} ${e.category} ${e.id}`.toLowerCase();
 }
+// a category added to the corpus gets its tab, after the others
+for (const { tab } of catalog) if (!TABS.some(([t]) => t === tab)) TABS.push([tab, sectionName(tab.replaceAll("-", " "))]);
 const byId = new Map(catalog.map((e) => [e.id, e]));
 
 // ================================================================== the list
