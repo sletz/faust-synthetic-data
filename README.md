@@ -82,7 +82,9 @@ scripts/check.py --index --quiet      # check everything and rewrite index.jsonl
 compiles with `faust -lang cpp`, reads its inputs, outputs and controls with
 `faust -json`, and renders one second with `faustprobe --double` (white noise
 into effects, a note for polyphonic instruments, `gate=1` for a `gate`
-button). `index.jsonl` holds one line per example: path, category, name,
+button). It then plays each instrument with every choice of its menus, and
+fails when the first 20 ms of a note peak more than 8 times above the rest.
+`index.jsonl` holds one line per example: path, category, name,
 description, tags, license, number of inputs and outputs, controls.
 
 ```sh

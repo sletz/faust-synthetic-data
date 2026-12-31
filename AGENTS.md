@@ -312,17 +312,22 @@ file that declares `compiler "faust-rs"`, which only a primitive faust lacks
 justifies), and renders one second with
 `faustprobe --double` (white noise into effects, a note for `[nvoices:N]`
 instruments, `gate=1` for a `gate` button). The render must be finite and
-below a peak of 4.0. A file that fails, warns or is silent is fixed before it
-is added. The one accepted warning is the single-precision drift of
-`os.oscrs` inside a library function the example exists to show (as in
-`reverbs/reverb-algorithm-selector.dsp`): its header must say so. `faustprobe` measures more (`--describe`, `--freqresp`, `--sweep`):
+below a peak of 4.0. An instrument with a `gate` button then plays a note for
+each value of its menus and checkboxes, once its smoothed controls have
+settled: the first 20 ms may not peak more than 8 times above the rest (the
+hardest attack of the corpus, a sampled hit, is at 4.6). A file that fails,
+warns or is silent is fixed before it is added. The one accepted warning is the
+single-precision drift of `os.oscrs` inside a library function the example
+exists to show (as in `reverbs/reverb-algorithm-selector.dsp`): its header must
+say so. `faustprobe` measures more (`--describe`, `--freqresp`, `--sweep`):
 use it when the behaviour matters (a filter's cutoff, a reverb's decay).
 
-`check.py` renders at one rate with the default controls. For what it does not
-see, a time written in samples, a control that clicks, a loop unstable at the end
-of a slider, run the suites of `faustcheck` on the files you wrote; the last
-section of `IDIOMS.md` says how, and how to read the verdicts. An example that is
-corrected or rewritten is compared with its previous version
-(`faustprobe --compare`), and its version number goes up.
+`check.py` renders at one rate, and moves no slider. For what it does not see,
+a time written in samples, a control that clicks, a loop unstable at the end of
+a slider, a setting at which the program falls silent, run the suites of
+`faustcheck` on the files you wrote; the last section of `IDIOMS.md` says how,
+and how to read the verdicts. An example that is corrected or rewritten is
+compared with its previous version (`faustprobe --compare`), and its version
+number goes up.
 
 Do not commit without an explicit request.

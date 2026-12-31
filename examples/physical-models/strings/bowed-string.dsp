@@ -10,7 +10,8 @@
 // (reflection near 1); when it is large the string slips and little is
 // injected. This "bow table" is the nonlinearity that keeps the Helmholtz
 // motion (stick-slip sawtooth) alive for as long as the bow moves. More bow
-// pressure widens the sticking region.
+// pressure widens the sticking region. Its width is a share of the bow speed: a
+// fixed one holds the string stuck, silent, as soon as the bow is slow.
 //
 // Signal flow: bow velocity -> junction(bow table) <-> nut delay / bridge
 //              delay -> bridge filter -> body resonances -> out
@@ -26,7 +27,7 @@ declare category "physical-models/strings";
 declare tags "bowed string, violin, waveguide, friction, stick-slip, nonlinear, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:4]";
 
 import("stdfaust.lib");
@@ -42,22 +43,25 @@ vibRate  = hslider("[3]Vibrato rate [unit:Hz]", 5.5, 3, 8, 0.01);
 vibDepth = hslider("[4]Vibrato depth [unit:cents]", 10, 0, 50, 0.1);
 
 // bow speed: rises while the gate is held, falls when it is released
-bowVelocity = en.asr(attack, 1, 0.08, gate) * (0.03 + 0.1 * gain);
+bowSpeed    = 0.03 + 0.1 * gain;
+bowVelocity = en.asr(attack, 1, 0.08, gate) * bowSpeed;
 
 // pitch with a vibrato that starts after the attack
 vibrato = os.osc(vibRate) * vibDepth * en.asr(0.6, 1, 0.1, gate);
 f = freq * 2 ^ (vibrato / 1200);
 
 // each delay line holds the round trip of its segment (bow -> end -> bow);
-// the two together make one period, minus the delay of the bridge filter
+// the two together make one period, minus the delay of the bridge filter. Under four
+// samples, on a high note bowed near the nut, the string is silent or plays an octave above
 loopLen   = ma.SR / f - filterDelay;
-nutLen    = loopLen * bowPos;
-bridgeLen = loopLen * (1 - bowPos);
+nutLen    = max(4, loopLen * bowPos);
+bridgeLen = loopLen - nutLen;
 maxLen = 2048;
 
-// friction: reflection close to 1 when sticking, small when slipping
-bowTable(dv) = 0.97 * exp(0 - (dv * slope) ^ 2)
-with { slope = 7 - 4 * pressure; };
+// friction: reflection close to 1 when sticking, small when slipping. dv / bowSpeed
+// is 1 on a string at rest; with a slope under 0.35 the bow never lets go
+bowTable(dv) = 0.97 * exp(0 - (dv / bowSpeed * slope) ^ 2)
+with { slope = 0.6 - 0.2 * pressure; };
 
 // losses at the bridge: gain below one and a gentle low-pass
 // (a one-pole low-pass; its phase delay at the note is subtracted from the

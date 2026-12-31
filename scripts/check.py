@@ -10,7 +10,11 @@ For every .dsp file (all of examples/ by default, or the paths given):
 3. render one second with `faustprobe --double`: an instrument with
    `[nvoices:N]` plays one note, a program with a `gate` button gets
    gate=1, a program with inputs receives white noise. The render must be
-   finite and stay below +12 dB (peak 4.0); a silent output is reported.
+   finite and stay below +12 dB (peak 4.0); a silent output is reported;
+4. play a program that has a `gate` button for each value of its menus and
+   checkboxes, pressed when the smoothed controls have settled: the first
+   20 ms may not peak more than ATTACK times what follows. The default
+   render sees neither the other menus nor a click behind a smoothed level.
 
 Usage:
     scripts/check.py [PATH...] [--index] [--quiet]
@@ -31,6 +35,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLES = os.path.join(ROOT, "examples")
 DECLARE = re.compile(r'^\s*declare\s+(\w+)\s+"((?:[^"\\]|\\.)*)"\s*;', re.M)
+ATTACK = 8.0  # the hardest attack of the corpus, that of a sampled hit, is at 4.6
 PEAK = re.compile(r"# out(\d+): peak=(\S+) .* finite=(\w+)")
 
 
@@ -56,6 +61,42 @@ def ui_items(node, out):
         for v in node:
             ui_items(v, out)
     return out
+
+
+def attacks(path, items, gate):
+    """[(setting, peak of the first 20 ms of a note, peak of the rest of its first second)],
+    or raises RuntimeError: the default setting, then each other value of each menu (a
+    number entry of 24 values at most) and checkbox, by two runs of faustprobe."""
+    sr, others = 44100, [it for it in items if "init" in it or it["type"] == "checkbox"]
+    init = {it["address"]: float(it.get("init", 0)) for it in others}
+    settings = [("the default setting", {})]
+    for it in others:
+        lo, hi, step = (0, 1, 1) if it["type"] == "checkbox" else (float(it[k]) for k in ("min", "max", "step"))
+        count = round((hi - lo) / step) + 1 if step > 0 else 0
+        if it["type"] in ("nentry", "checkbox") and count <= 24:
+            settings += [("%s = %g" % (it["label"], lo + k * step), {it["address"]: lo + k * step})
+                         for k in range(count) if lo + k * step != init[it["address"]]]
+    names = sorted({a for _, s in settings for a in s}) or sorted(init)[:1]
+    base = ["faustprobe", "--double", "--quiet", "-I", os.path.dirname(path), "--in", "zero",
+            "--at", str(sr), gate["address"] + "=1"]
+    peaks = []
+    with tempfile.TemporaryDirectory() as tmp:
+        if names:
+            points = os.path.join(tmp, "settings.csv")
+            with open(points, "w") as fh:
+                fh.write("\n".join([",".join(names)] + [",".join(repr(s.get(a, init[a])) for a in names)
+                                                        for _, s in settings]) + "\n")
+            base += ["--points", points, "--reduce", "peak"]
+        for first, last in ((sr, sr + sr // 50), (sr + sr // 50, 2 * sr)):
+            code, out, err = run(base + ["-n", str(last), "--skip", str(first), path])
+            if code != 0:
+                raise RuntimeError((out + err).strip()[-1500:])
+            if names:
+                rows = [l.split(",")[len(names):] for l in out.splitlines() if re.match(r"-?[0-9]", l)]
+                peaks.append([max(map(float, row)) for row in rows])
+            else:
+                peaks.append([max(float(p) for _, p, _ in PEAK.findall(out))])
+    return [(what, a, b) for (what, _), a, b in zip(settings, *peaks)]
 
 
 def check(path):
@@ -130,6 +171,21 @@ def check(path):
     res["peaks"] = [p for _, p, _ in peaks]
     if peaks and max(p for _, p, _ in peaks) == 0.0:
         res["warnings"].append("silent output with the default controls")
+
+    # 4. the attack of a note
+    gates = [it for it in items if it["type"] == "button" and it["label"].lower() == "gate"]
+    if len(gates) == 1 and not res["inputs"]:
+        try:
+            found = attacks(path, items, gates[0])
+        except RuntimeError as e:
+            res["errors"].append("faustprobe: " + str(e))
+            return res
+        # under 1e-5 (-100 dB) is silence
+        hard = ["%s: the attack peaks at %.3g, more than %g times the rest of the note (%.3g)" % (w, a, ATTACK, b)
+                for w, a, b in found if a > ATTACK * max(b, 1e-5)]
+        if hard:
+            res["errors"] += hard
+            return res
     res["ok"] = True
     return res
 

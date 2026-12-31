@@ -574,6 +574,8 @@ one question:
 | `precision` | a filter ruined by single precision | the library forms that hold it: `fi.svf`, `fi.tf2s` |
 | `reinit`, `long` | a state left by the first start, a drift after minutes | wrap a phase with `ma.frac`, do not let it grow |
 | `pitch` | an instrument out of tune | Count the sample that ~ adds |
+| `attacks` | a note that starts with a click, for one choice of a menu maybe | Do not let a state that is filled at the note reach the output |
+| `mutes` | a setting, or a soft note, at which the sound disappears | Test the ends of each range; scale a threshold with what it is compared to |
 
 The programs are listed in a `faustcheck.json`, here two faulty ones:
 
