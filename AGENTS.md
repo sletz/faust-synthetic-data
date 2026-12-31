@@ -177,6 +177,14 @@ whatever their license.
 - `si.smoo` and `si.smooth` start from 0, not from the control's default: a
   smoothed value that divides or sets a gain (a T60, a delay time) must be
   guarded, as in `t60 : si.smoo : max(0.1)`.
+- The compiler sorts the labels, and the order numbers in brackets, as text:
+  `%i` gives 0, 1, 10, 11, 2, and `[9]` comes after `[99]`. Write `[%2i]%i`,
+  which pads the order and leaves the path as it is.
+- A polyphonic instrument is measured on a chord, not on one note (which is all
+  `check.py` plays): a voice that peaks at 0.9 alone passes 2 with three. Keep
+  four notes at velocity 127 below 1. And an exciter made of a short noise
+  burst (`pm.strikeModel`, in `pm.djembe`) draws the level of each hit at
+  random, over 20 dB: measure thirty of them.
 - Some names are keywords or library prefixes and do not compile as
   definitions: `waveform`, `lowest`, `component`, `control`, `route`, `round`, `library`,
   `environment`,

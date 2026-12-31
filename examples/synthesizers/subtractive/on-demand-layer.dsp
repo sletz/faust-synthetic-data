@@ -34,7 +34,7 @@ declare category "synthesizers/subtractive";
 declare tags "ondemand, clock domain, layer, supersaw, cpu, polyphonic, faust-rs";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare compiler "faust-rs";
 declare options "[midi:on][nvoices:8]";
 
@@ -60,4 +60,5 @@ stack(f, e, cents) = par(k, 7, os.sawtooth(f * ba.cent2ratio(cents * (k - 3) / 3
 
 layer2 = (layer2On, freq, envelope, spread) : ondemand(stack) : *(layer2On * mix);
 
-process = (layer1 * envelope + layer2) * gain * 0.5 <: _, _;
+// the gain leaves room for chords: four loud notes stay below 1
+process = (layer1 * envelope + layer2) * gain * 0.22 <: _, _;

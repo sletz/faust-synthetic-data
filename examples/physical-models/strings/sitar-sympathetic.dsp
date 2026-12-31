@@ -29,7 +29,7 @@ declare category "physical-models/strings";
 declare tags "sitar, tambura, jawari, sympathetic strings, plucked string, nonlinear, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:6]";
 
 import("stdfaust.lib");
@@ -71,7 +71,8 @@ loopGain = 0.001 ^ (1 / (freq * select2(gate > 0, 0.3, decay)));
 
 string = + ~ (@(max(0, whole - 1)) : tuning : bridge : lossFilter : *(loopGain));
 
-process = pluck : string : fi.dcblocker : *(0.4);
+// the gain leaves room for chords: four loud notes stay below 1
+process = pluck : string : fi.dcblocker : *(0.26);
 
 // ---------- the sympathetic strings (shared by all voices) ----------
 tonic    = hslider("[2]Sympathetic tonic [unit:Hz]", 146.83, 100, 300, 0.01);

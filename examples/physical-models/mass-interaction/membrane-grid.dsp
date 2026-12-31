@@ -32,7 +32,7 @@ declare category "physical-models/mass-interaction";
 declare tags "mass-interaction, membrane, grid, drum, verlet, mass-spring, stereo, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:6]";
 
 import("stdfaust.lib");
@@ -98,6 +98,7 @@ with {
 
 pickup(x, y) = par(c, NN, *(weight(c, x, y))) :> _;
 
+// the gain leaves room for chords: four loud notes stay below 1
 process = mallet : (grid ~ si.bus(NN))
         <: pickup(1, 1.5), pickup(3, 2.5)
-        : par(k, 2, fi.dcblocker : *(0.8));
+        : par(k, 2, fi.dcblocker : *(0.56));

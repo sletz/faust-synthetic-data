@@ -33,7 +33,7 @@ declare category "physical-models/strings";
 declare tags "karplus-strong, jaffe-smith, plucked string, waveguide, stiffness, allpass, pick position";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -96,4 +96,5 @@ loopGain = 0.001 ^ (1 / (freq * select2(gate > 0, 0.15, decay)));
 
 string = + ~ (@(whole) : dampingFilter : dispersion : tuning : *(loopGain));
 
-process = excitation : string : *(0.6);
+// the gain leaves room for chords: four loud notes stay below 1
+process = excitation : string : *(0.19);

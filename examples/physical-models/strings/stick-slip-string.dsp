@@ -37,7 +37,7 @@ declare category "physical-models/strings";
 declare tags "bowed string, violin, waveguide, friction, stick-slip, hysteresis, schelleng, friedlander, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:4]";
 
 import("stdfaust.lib");
@@ -118,4 +118,5 @@ sticking   = string : !, !, _;      // 1 while the string follows the bow
 body = fi.dcblocker <: *(0.25), fi.resonbp(275, 9, 0.6), fi.resonbp(460, 12, 0.7),
                        fi.resonbp(540, 14, 0.5), fi.resonbp(2700, 1.6, 0.5) :> _;
 
-process = bridgeWave : body : *(0.055) <: _, _;
+// the gain leaves room for chords: four loud notes stay below 1
+process = bridgeWave : body : *(0.016) <: _, _;

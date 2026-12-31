@@ -21,7 +21,7 @@ declare category "synthesizers/oscillators";
 declare tags "wavetable, waveform, rdtable, interpolation, morph, single cycle, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -68,4 +68,5 @@ wC = max(0, m - 1);              // vocal weight
 
 osc = wA * readWave(organ) + wB * readWave(clarinet) + wC * readWave(vocal);
 
-process = osc * en.adsr(attack, 0.2, 0.8, release, gate) * gain * 0.4 <: _, _;
+// the gain leaves room for chords: four loud notes stay below 1
+process = osc * en.adsr(attack, 0.2, 0.8, release, gate) * gain * 0.24 <: _, _;

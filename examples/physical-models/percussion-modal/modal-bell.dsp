@@ -26,7 +26,7 @@ declare category "physical-models/percussion-modal";
 declare tags "bell, modal synthesis, partials, inharmonic, resonator, physmodels, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -71,4 +71,5 @@ with {
 
 bell = _ <: par(i, nModes, mode(i)) :> _;
 
-process = strike : bell : *(0.3);
+// the gain leaves room for chords: four loud notes stay below 1
+process = strike : bell : *(0.17);

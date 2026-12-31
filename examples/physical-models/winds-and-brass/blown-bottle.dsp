@@ -25,7 +25,7 @@ declare category "physical-models/winds-and-brass";
 declare tags "bottle, helmholtz, resonator, jet, breath noise, wind, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:4]";
 
 import("stdfaust.lib");
@@ -66,4 +66,5 @@ with {
     turbulence = noiseAmt * breath * no.noise;
 };
 
-process = bottle ~ _ : !, _ : fi.dcblocker : *(0.4);
+// the gain leaves room for chords: four loud notes stay below 1
+process = bottle ~ _ : !, _ : fi.dcblocker : *(0.16);

@@ -22,7 +22,7 @@ declare category "synthesizers/fm-and-pm";
 declare tags "phase distortion, cosine, waveshaping, resonance, envelope, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -66,4 +66,5 @@ pd = ba.selectn(3, int(wave), readCos(sawPhase(phase)),
 
 ampEnv = en.adsr(0.003, 1, 0.8, release, gate);
 
-process = pd : fi.dcblocker : *(ampEnv * gain * 0.25);
+// the gain leaves room for chords: four loud notes stay below 1
+process = pd : fi.dcblocker : *(ampEnv * gain * 0.2);

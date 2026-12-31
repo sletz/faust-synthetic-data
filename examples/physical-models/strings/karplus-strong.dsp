@@ -26,7 +26,7 @@ declare category "physical-models/strings";
 declare tags "karplus-strong, plucked string, delay, allpass, feedback, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -65,4 +65,5 @@ burst = no.noise * (age < period) * gain;
 
 string = (+ ~ (@(max(0, whole - 1)) : loopFilter : tuning : *(loopGain)));
 
-process = burst : string : *(0.5);
+// the gain leaves room for chords: four loud notes stay below 1
+process = burst : string : *(0.2);

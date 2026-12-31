@@ -24,7 +24,7 @@ declare category "physical-models/winds-and-brass";
 declare tags "flute, waveguide, physmodels, breath, vibrato, wind, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:6]";
 
 import("stdfaust.lib");
@@ -45,4 +45,5 @@ envelope = en.adsr(attack, 0.1, 0.9, 0.1, gate);
 // blower(pressure, breathGain, breathCutoff, vibratoFreq, vibratoGain)
 breath = pm.blower(envelope * 0.9, noiseAmt, 2000, vibRate, vibDepth * envelope);
 
-process = pm.fluteModel(pm.f2l(freq), mouthPos, breath) : *(0.3 + 0.3 * gain);
+// the gain leaves room for chords: four loud notes stay below 1
+process = pm.fluteModel(pm.f2l(freq), mouthPos, breath) : *(0.14 + 0.14 * gain);

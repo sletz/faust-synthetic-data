@@ -25,7 +25,7 @@ declare category "physical-models/strings";
 declare tags "piano, hammer, struck string, waveguide, unison, detune, stiffness, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:12]";
 
 import("stdfaust.lib");
@@ -83,4 +83,5 @@ unison = _ <: string(freq / cents(detune)), string(freq), string(freq * cents(de
 // left and right strings to their side, the center one to both
 spread(l, c, r) = l + 0.7 * c, r + 0.7 * c;
 
-process = hammer : unison : spread : *(0.35), *(0.35);
+// the gain leaves room for chords: four loud notes stay below 1
+process = hammer : unison : spread : *(0.13), *(0.13);

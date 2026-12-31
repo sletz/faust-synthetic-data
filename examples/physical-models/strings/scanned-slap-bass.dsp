@@ -39,7 +39,7 @@ declare category "physical-models/strings";
 declare tags "bass, slap, string, finite differences, collision, frets, ondemand, physical model, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare compiler "faust-rs";
 declare options "[midi:on][nvoices:4]";
 
@@ -122,4 +122,5 @@ string = (tick * sounding * (cells + 1), flip, age, cells, length, courant, stif
 pickup = line((string - string @ EVERY) / STEP * (age > 2))
 with { line(v) = v @ EVERY + (v - v @ EVERY) * ((ba.time % EVERY) + 1) / EVERY; };
 
-process = pickup / 4000 : fi.lowpass(2, tone) : *(level);
+// the gain leaves room for chords: four loud notes stay below 1
+process = pickup / 5700 : fi.lowpass(2, tone) : *(level);

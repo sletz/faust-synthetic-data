@@ -21,7 +21,7 @@ declare category "synthesizers/voice-and-formant";
 declare tags "fof, formant, voice, chant, granular, rodet, singing";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:4]";
 
 import("stdfaust.lib");
@@ -67,4 +67,5 @@ with {
 
 envelope = en.adsr(0.05, 0.1, 0.9, 0.3, gate) * gain;
 
-process = sum(k, K, grainSlot(k)) * envelope * 0.6 : ma.tanh;
+// the gain leaves room for chords: four loud notes stay below 1
+process = sum(k, K, grainSlot(k)) * envelope * 0.6 : ma.tanh : *(0.5);

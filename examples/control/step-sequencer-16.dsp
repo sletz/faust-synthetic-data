@@ -25,7 +25,7 @@ declare category "control";
 declare tags "sequencer, step sequencer, clock, swing, bass, acid, pattern";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -42,9 +42,10 @@ root    = hslider("h:[0]Transport/[5]Root [unit:MIDI]", 36, 24, 60, 1);
 pattern = (0, 0, 12, 0, 3, 0, 15, 7, 0, 12, 0, 10, 3, 0, 7, 5);
 
 // a checkbox starts unchecked, so the switches are "Rest" switches: every
-// step plays until it is muted
-pitch(i) = vslider("h:[1]Pitch/%i [unit:st]", ba.take(i + 1, pattern), 0, 24, 1);
-rest(i)  = checkbox("h:[2]Rest/%i");
+// step plays until it is muted. The labels are sorted as text: [%2i] pads the
+// number, so that step 10 comes after step 9 and not after step 1
+pitch(i) = vslider("h:[1]Pitch/[%2i]%i [unit:st]", ba.take(i + 1, pattern), 0, 24, 1);
+rest(i)  = checkbox("h:[2]Rest/[%2i]%i");
 pitches  = par(i, N, pitch(i));
 actives  = par(i, N, 1 - rest(i));
 

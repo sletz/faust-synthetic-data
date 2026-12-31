@@ -21,7 +21,7 @@ declare category "synthesizers/voice-and-formant";
 declare tags "voice, vowel, formant, glottal pulse, source-filter, rosenberg";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -82,4 +82,5 @@ vocalTract = _ <: resonator(morph(F1), 80),
 
 envelope = en.adsr(0.04, 0.1, 0.9, 0.25, gate) * gain;
 
-process = source : vocalTract : *(envelope) : ma.tanh;
+// the gain leaves room for chords: four loud notes stay below 1
+process = source : vocalTract : *(envelope) : ma.tanh : *(0.6);

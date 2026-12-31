@@ -19,7 +19,7 @@ declare category "effects/filters-and-eq";
 declare tags "eq, equalizer, graphic, octave, bands, stereo, svf";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 
 import("stdfaust.lib");
 
@@ -29,8 +29,9 @@ octaveQ = sqrt(2);   // a peak one octave wide between its half-gain points
 // centre frequency of band i: 31.25, 62.5, 125 ... 16000 Hz
 centre(i) = 31.25 * (2 ^ i);
 
-// the fader of band i; the label prints its frequency
-fader(i) = hgroup("Graphic EQ", vslider("[%i]%f Hz [unit:dB]", 0, -12, 12, 0.1)) : si.smoo
+// the fader of band i; the label prints its frequency. The order in brackets is
+// compared as text: %2i pads it, or [9] would come after the [99] of the output
+fader(i) = hgroup("Graphic EQ", vslider("[%2i]%f Hz [unit:dB]", 0, -12, 12, 0.1)) : si.smoo
 with {
     f = int(centre(i) + 0.5);   // nearest integer for the label
 };

@@ -8,7 +8,7 @@
 //
 // Signal flow: freq * (1 + delayed vibrato + drift) -> pm.SFFormantModelBP
 //              (sawtooth + noise -> 5 formant band-pass filters)
-//              -> * ADSR envelope -> tanh limiter -> output
+//              -> * ADSR envelope -> tanh limiter -> voice level -> output
 // Techniques: pm.SFFormantModelBP, vibrato faded in with en.asr, slow random
 // pitch drift (held noise smoothed by si.smooth), en.adsr, si.smoo on the
 // vowel, nentry with a menu for the voice type, ma.tanh as a limiter.
@@ -19,7 +19,7 @@ declare category "synthesizers/voice-and-formant";
 declare tags "voice, singing, formant, vowel, vibrato, physmodels";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -44,6 +44,7 @@ envelope = en.adsr(0.08, 0.15, 0.85, 0.3, gate);
 
 // the formant bank is not normalized: its level changes a lot with the voice
 // type, the vowel and the pitch (up to about 9 for gain = 1), hence the low
-// output gain and the tanh limiter
+// gain and the tanh limiter. One voice then comes close to 1: the last gain
+// leaves room for the other notes of a chord
 process = pm.SFFormantModelBP(voiceType, vowel, fricative, pitch, gain * envelope)
-        : *(0.1) : ma.tanh;
+        : *(0.1) : ma.tanh : *(0.25);

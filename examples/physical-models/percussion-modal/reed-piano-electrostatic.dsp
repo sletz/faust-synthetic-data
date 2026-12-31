@@ -31,7 +31,7 @@ declare category "physical-models/percussion-modal";
 declare tags "electric piano, reed, modal, pickup, capacitance, bisection, nonlinear, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -83,4 +83,5 @@ reed = hammer <: par(k, 3, mode(k)) :> *(1.3 * gain * gain * ma.SR / 44100);
 y = reed * closest : min(0.95);
 pickup = y / (1 - y) : fi.highpass(1, 500);
 
-process = pickup * 0.7;
+// the gain leaves room for chords: four loud notes stay below 1
+process = pickup * 0.39;

@@ -28,7 +28,7 @@ declare category "physical-models/winds-and-brass";
 declare tags "clarinet, reed, bore, waveguide, wind, odd harmonics, nonlinear, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:4]";
 
 import("stdfaust.lib");
@@ -72,4 +72,5 @@ with {
     toBore = pressure + dp * reedTable(dp);
 };
 
-process = clarinet ~ _ : fi.dcblocker : *(0.5);
+// the gain leaves room for chords: four loud notes stay below 1
+process = clarinet ~ _ : fi.dcblocker : *(0.27);

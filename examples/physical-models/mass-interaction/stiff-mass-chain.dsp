@@ -39,7 +39,7 @@ declare category "physical-models/mass-interaction";
 declare tags "mass-interaction, chain, string, stiffness, inharmonicity, euler, symplectic, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:6]";
 
 import("stdfaust.lib");
@@ -110,5 +110,6 @@ with {
 
 pickups = si.bus(N), si.block(N) <: ba.selector(3, N), ba.selector(10, N);
 
+// the gain leaves room for chords: four loud notes stay below 1
 process = hammer : (update ~ si.bus(2 * N)) : pickups
-        : par(c, 2, fi.dcblocker : *(5));
+        : par(c, 2, fi.dcblocker : *(1.7));

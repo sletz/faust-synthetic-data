@@ -19,7 +19,7 @@ declare category "synthesizers/voice-and-formant";
 declare tags "choir, voice, formant, vowel, ensemble, detune, vibrato, stereo";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:6]";
 
 import("stdfaust.lib");
@@ -60,4 +60,5 @@ envelope = en.adsr(0.25, 0.2, 0.9, 0.8, gate) * gain;
 // the formant bank is not normalized, hence the small gain and the limiter
 mouth = pm.formantFilterbankBP(voiceType, vowel, freq) : *(0.05 * envelope) : ma.tanh;
 
-process = section : mouth, mouth;
+// the gain leaves room for chords: four loud notes stay below 1
+process = section : mouth, mouth : *(0.5), *(0.5);

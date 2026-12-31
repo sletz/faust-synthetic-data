@@ -9,11 +9,12 @@
 // sustain setting of 1 lets every hit ring.
 //
 // Signal flow: gate -> pm.djembe(freq, position(vel), sharpness(vel), gain)
-//              -> skin damping on release (en.are) -> body low-shelf -> out
+//              -> skin damping on release (en.are) -> body low-shelf
+//              -> soft limiter -> out
 // Techniques: pm.djembe triggered by the gate (it strikes once per note-on),
 // velocity mapped to three strike parameters, an exponential en.are whose
 // release time depends on a sustain control, a third-order fi.lowshelf for
-// the body.
+// the body, ma.tanh to hold the loudest strikes.
 
 declare name "Djembe Hand Drum";
 declare description "Polyphonic MIDI djembe from pm.djembe with velocity-dependent strike and hand damping on release";
@@ -21,7 +22,7 @@ declare category "physical-models/percussion-modal";
 declare tags "djembe, hand drum, pm.djembe, modal, percussion, velocity, polyphonic, midi";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -46,5 +47,7 @@ drum = pm.djembe(freq, position, sharpness, gain, gate);
 dampTime = 0.03 + sustain * 1.5;
 damp = en.are(0.0001, dampTime, gate);
 
-// pm.djembe averages its 20 modes, so its output is quiet: about 6 x makeup
-process = drum * damp * 6 : fi.lowshelf(3, body, 150) : *(level) <: _, _;
+// pm.djembe averages its 20 modes, so its output is quiet: 3 x makeup. Its
+// strike is a noise burst of about 1 ms, so two equal hits can differ by 20 dB:
+// the limiter hardly touches the usual ones and keeps the strongest below 1
+process = drum * damp * 3 : fi.lowshelf(3, body, 150) : ma.tanh : *(level) <: _, _;

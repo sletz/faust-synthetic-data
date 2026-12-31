@@ -35,7 +35,7 @@ declare category "physical-models/mass-interaction";
 declare tags "mass-interaction, mi, chain, pluck, string, verlet, cordis-anima, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:6]";
 
 import("stdfaust.lib");
@@ -95,6 +95,7 @@ with {
     ramp = gate : si.smooth(ba.tau2pole(0.01)) * gate;
 };
 
+// the gain leaves room for chords: four loud notes stay below 1
 process = plectrum : (step ~ si.bus(N))
         <: ba.selector(L1, N), ba.selector(L2, N)
-        : par(c, 2, fi.dcblocker : *(1.2));
+        : par(c, 2, fi.dcblocker : *(0.5));

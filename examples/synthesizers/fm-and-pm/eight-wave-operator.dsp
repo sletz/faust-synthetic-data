@@ -28,7 +28,7 @@ declare category "synthesizers/fm-and-pm";
 declare tags "fm, phase modulation, operator, waveform, half sine, feedback, bass, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -70,5 +70,6 @@ with { operator(y) = wave(modWave, phase(freq * modRatio) + feedback * (y + y') 
 
 carrier = wave(carWave, phase(freq * carRatio) + modulator);
 
+// the gain leaves room for chords: four loud notes stay below 1
 process = carrier : fi.dcblocker
-        : *(gain * en.adsr(0.003, 1.5, 0.6, release, gate) * 0.5) <: _, _;
+        : *(gain * en.adsr(0.003, 1.5, 0.6, release, gate) * 0.2) <: _, _;

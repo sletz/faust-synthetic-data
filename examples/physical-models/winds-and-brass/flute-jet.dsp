@@ -29,7 +29,7 @@ declare category "physical-models/winds-and-brass";
 declare tags "flute, jet, bore, waveguide, wind, breath, nonlinear, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:4]";
 
 import("stdfaust.lib");
@@ -82,4 +82,5 @@ with {
     boreIn = jetOut + 0.5 * refl;
 };
 
-process = flute ~ _ : fi.dcblocker : *(0.4);
+// the gain leaves room for chords: four loud notes stay below 1
+process = flute ~ _ : fi.dcblocker : *(0.13);

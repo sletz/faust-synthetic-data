@@ -27,7 +27,7 @@ declare category "physical-models/percussion-modal";
 declare tags "membrane, drum, tom, bessel, modal synthesis, additive, pitch glide, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -66,4 +66,5 @@ with {
     amp = (strikePos ^ m) / ratio * (f < 0.45 * ma.SR);
 };
 
-process = par(k, nModes, mode(k)) :> *(gain * 0.25);
+// the gain leaves room for chords: four loud notes stay below 1
+process = par(k, nModes, mode(k)) :> *(gain * 0.125);

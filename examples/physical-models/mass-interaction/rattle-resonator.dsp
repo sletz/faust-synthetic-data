@@ -34,7 +34,7 @@ declare category "physical-models/mass-interaction";
 declare tags "mass-interaction, rattle, buzz, contact, dead zone, verlet, nonlinear, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:6]";
 
 import("stdfaust.lib");
@@ -79,5 +79,6 @@ force = (gate > gate') * gain * sin(theta);
 
 velocity = _ <: _, mem : -;
 
+// the gain leaves room for chords: four loud notes stay below 1
 process = force : (step ~ (_, _)) : velocity, velocity
-        : (_, *(level) :> fi.dcblocker) : /(sin(theta)) : *(0.4) : ma.tanh;
+        : (_, *(level) :> fi.dcblocker) : /(sin(theta)) : *(0.4) : ma.tanh : *(0.38);

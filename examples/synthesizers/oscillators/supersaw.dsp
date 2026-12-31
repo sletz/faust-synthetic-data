@@ -19,7 +19,7 @@ declare category "synthesizers/oscillators";
 declare tags "supersaw, unison, detune, sawtooth, stereo, polyphonic, instrument";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -57,4 +57,5 @@ saws = par(i, N, sawVoice(i) : pan(ba.take(i + 1, pans))) :> _, _;
 
 env = en.adsr(attack, 0.3, 0.8, release, gate);
 
-process = saws : par(c, 2, fi.highpass(2, freq) : *(env * gain * 0.28));
+// the gain leaves room for chords: four loud notes stay below 1
+process = saws : par(c, 2, fi.highpass(2, freq) : *(env * gain * 0.21));

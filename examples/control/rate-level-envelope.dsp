@@ -27,7 +27,7 @@ declare category "control";
 declare tags "envelope, rate, level, multi-stage, sustain, state machine, recursion, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -99,7 +99,8 @@ with {
 };
 
 // The envelope opens the low-pass filter as it raises the level.
-voice = os.sawtooth(freq) : fi.lowpass(2, 80 + env * brightness) : *(env * gain * 0.5)
+// the gain leaves room for chords: four loud notes stay below 1
+voice = os.sawtooth(freq) : fi.lowpass(2, 80 + env * brightness) : *(env * gain * 0.3)
 with {
     env = envelope;
 };

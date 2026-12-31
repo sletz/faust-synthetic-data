@@ -26,7 +26,7 @@ declare category "physical-models/percussion-modal";
 declare tags "marimba, bar, modal synthesis, resonator, tube, mallet, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -77,4 +77,5 @@ with {
     age = (+(1) : *(1 - trigger)) ~ _;
 };
 
-process = mallet : bar <: _, (tube : fi.dcblocker : *(tubeLevel)) :> *(0.7);
+// the gain leaves room for chords: four loud notes stay below 1
+process = mallet : bar <: _, (tube : fi.dcblocker : *(tubeLevel)) :> *(0.5);

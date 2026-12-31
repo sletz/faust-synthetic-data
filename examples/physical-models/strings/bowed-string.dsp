@@ -27,7 +27,7 @@ declare category "physical-models/strings";
 declare tags "bowed string, violin, waveguide, friction, stick-slip, nonlinear, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.1";
+declare version "1.2";
 declare options "[midi:on][nvoices:4]";
 
 import("stdfaust.lib");
@@ -89,4 +89,5 @@ string = junction ~ (_, _) : !, !, _;
 body = _ <: *(0.3), fi.resonbp(280, 6, 0.5), fi.resonbp(460, 8, 0.4),
             fi.resonbp(2900, 2, 0.3) :> fi.dcblocker;
 
-process = string : body : *(0.8);
+// the gain leaves room for chords: four loud notes stay below 1
+process = string : body : *(0.22);

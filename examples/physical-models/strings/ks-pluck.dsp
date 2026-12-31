@@ -29,7 +29,7 @@ declare category "physical-models/strings";
 declare tags "karplus-strong, plucked string, pm.ks, waveguide, pick position, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -60,4 +60,5 @@ excitation = no.noise * burstOn * gain : fi.lowpass(1, cutoff) : pick;
 
 string = pm.ks(pm.f2l(freq), damping, excitation);
 
-process = string * en.are(0.0005, release, gate) * 0.12 <: _, _;   // pm.ks reaches about 4 at full velocity
+// the gain leaves room for chords: four loud notes stay below 1
+process = string * en.are(0.0005, release, gate) * 0.087 <: _, _;   // pm.ks reaches about 4 at full velocity

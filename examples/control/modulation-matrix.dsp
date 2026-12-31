@@ -26,7 +26,7 @@ declare category "control";
 declare tags "modulation, matrix, routing, lfo, envelope, velocity, menu, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -81,4 +81,5 @@ voice = (os.sawtooth(pitch) + os.pulsetrain(pitch, duty)) * 0.5
       : fi.resonlp(brightness, 2, 1)
       : *(gain * loudness * en.adsr(0.005, 0.2, 0.7, 0.2, gate));
 
-process = voice * 0.4 <: *(sqrt(1 - position)), *(sqrt(position));
+// the gain leaves room for chords: four loud notes stay below 1
+process = voice * 0.19 <: *(sqrt(1 - position)), *(sqrt(position));

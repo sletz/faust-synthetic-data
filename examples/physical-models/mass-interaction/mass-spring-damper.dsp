@@ -29,7 +29,7 @@ declare category "physical-models/mass-interaction";
 declare tags "mass-interaction, mass-spring, verlet, oscillator, duffing, cordis-anima, polyphonic";
 declare author "faust-synthetic-data";
 declare license "MIT";
-declare version "1.0";
+declare version "1.1";
 declare options "[midi:on][nvoices:8]";
 
 import("stdfaust.lib");
@@ -59,4 +59,5 @@ with {
 // sin(theta) makes the swing about `gain` at every frequency
 force = (gate > gate') * gain * sin(theta);
 
-process = force : (step ~ _) : *(0.7);
+// the gain leaves room for chords: four loud notes stay below 1
+process = force : (step ~ _) : *(0.22);
