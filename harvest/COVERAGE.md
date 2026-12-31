@@ -1,6 +1,6 @@
 # Coverage of the corpus against Powered by Faust
 
-Written by `scripts/harvest.py` on 2026-12-25. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 250.
+Written by `scripts/harvest.py` on 2026-12-31. Entries in the state: 505, repositories scanned with .dsp files: 323. Examples in the corpus: 261.
 
 The projects are a source of ideas, never of code: write new, original examples for the gaps below, following AGENTS.md.
 
@@ -14,25 +14,25 @@ Projects whose text or code points to the category, against examples in it. The 
 | `interfaces` | 200 | 14 | 14.3 |
 | `effects/delays` | 132 | 10 | 13.2 |
 | `analysis` | 91 | 7 | 13.0 |
-| `effects/filters-and-eq` | 134 | 13 | 10.3 |
-| `effects/reverbs` | 133 | 13 | 10.2 |
 | `effects/dynamics` | 118 | 12 | 9.8 |
 | `control` | 152 | 16 | 9.5 |
-| `effects/amps-and-pedals` | 85 | 10 | 8.5 |
+| `effects/filters-and-eq` | 134 | 14 | 9.6 |
+| `effects/reverbs` | 133 | 14 | 9.5 |
 | `synthesizers/drums` | 52 | 6 | 8.7 |
-| `effects/distortion` | 73 | 11 | 6.6 |
+| `effects/amps-and-pedals` | 85 | 11 | 7.7 |
 | `effects/modulation` | 65 | 10 | 6.5 |
 | `effects/spectral` | 41 | 6 | 6.8 |
+| `effects/distortion` | 73 | 12 | 6.1 |
 | `synthesizers/fm-and-pm` | 39 | 7 | 5.6 |
-| `spatial` | 43 | 8 | 5.4 |
 | `utilities` | 47 | 10 | 4.7 |
+| `spatial` | 43 | 10 | 4.3 |
 | `effects/pitch-and-time` | 26 | 6 | 4.3 |
 | `synthesizers/subtractive` | 28 | 7 | 4.0 |
-| `synthesizers/additive-and-organ` | 28 | 7 | 4.0 |
-| `physical-models/strings` | 32 | 9 | 3.6 |
-| `physical-models/percussion-modal` | 37 | 11 | 3.4 |
-| `physical-models/winds-and-brass` | 21 | 6 | 3.5 |
+| `synthesizers/additive-and-organ` | 28 | 8 | 3.5 |
+| `physical-models/strings` | 32 | 10 | 3.2 |
+| `physical-models/percussion-modal` | 37 | 12 | 3.1 |
 | `generative` | 26 | 10 | 2.6 |
+| `physical-models/winds-and-brass` | 21 | 8 | 2.6 |
 | `synthesizers/granular` | 12 | 5 | 2.4 |
 | `synthesizers/voice-and-formant` | 14 | 6 | 2.3 |
 | `effects/lo-fi` | 12 | 6 | 2.0 |
@@ -70,7 +70,6 @@ Projects whose text or code points to the category, against examples in it. The 
 | `ba.slidingSump` | 4 | 0 |
 | `ma.MIN` | 4 | 0 |
 | `pf.flanger_mono` | 4 | 0 |
-| `os.lf_rawsaw` | 4 | 0 |
 | `os.lf_pulsetrain` | 4 | 0 |
 | `os.lf_trianglepos` | 4 | 0 |
 | `pm.strikeModel` | 4 | 0 |
@@ -84,7 +83,6 @@ Projects whose text or code points to the category, against examples in it. The 
 | `ba.lin2LogGain` | 4 | 0 |
 | `co.RMS_FBFFcompressor_N_chan` | 4 | 0 |
 | `ve.moog_vcf_2b` | 4 | 0 |
-| `de.fdelay3` | 3 | 0 |
 | `en.arfe` | 3 | 0 |
 | `qu.quantize` | 3 | 0 |
 | `fi.bandstop` | 3 | 0 |
@@ -103,30 +101,32 @@ Projects whose text or code points to the category, against examples in it. The 
 | `pm.basicBlock` | 3 | 0 |
 | `no.pink_filter` | 3 | 0 |
 | `pm.impulseExcitation` | 3 | 0 |
+| `si.dot` | 3 | 0 |
+| `ro.cross2` | 3 | 0 |
 
 ## Techniques
 
 | technique | projects | examples |
 | :--- | ---: | ---: |
-| recursion (~) | 212 | 145 |
-| delay (@) | 96 | 19 |
-| rdtable | 51 | 12 |
-| rwtable | 16 | 4 |
+| recursion (~) | 212 | 150 |
+| delay (@) | 96 | 20 |
+| rdtable | 51 | 13 |
+| rwtable | 16 | 5 |
 | waveform | 26 | 4 |
 | soundfile | 11 | 2 |
-| ondemand | 1 | 4 |
-| par/seq/sum/prod | 171 | 121 |
+| ondemand | 1 | 6 |
+| par/seq/sum/prod | 171 | 127 |
 | pattern matching (case) | 8 | 4 |
-| with block | 247 | 188 |
+| with block | 247 | 199 |
 | letrec | 17 | 1 |
-| environment | 22 | 6 |
-| polyphony (nvoices) | 18 | 66 |
+| environment | 22 | 10 |
+| polyphony (nvoices) | 18 | 70 |
 | effect definition | 23 | 7 |
-| MIDI metadata | 44 | 70 |
+| MIDI metadata | 44 | 74 |
 | sensor metadata (acc/gyr) | 12 | 2 |
 | hardware metadata | 8 | 2 |
-| bargraph | 92 | 43 |
-| attach | 64 | 29 |
+| bargraph | 92 | 45 |
+| attach | 64 | 31 |
 | ffunction/fvariable | 31 | 1 |
 | route | 15 | 1 |
 

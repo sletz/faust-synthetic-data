@@ -177,7 +177,8 @@ whatever their license.
   smoothed value that divides or sets a gain (a T60, a delay time) must be
   guarded, as in `t60 : si.smoo : max(0.1)`.
 - Some names are keywords or library prefixes and do not compile as
-  definitions: `waveform`, `lowest`, `component`, `control`, `route`, `library`, `environment`,
+  definitions: `waveform`, `lowest`, `component`, `control`, `route`, `round`, `library`,
+  `environment`,
   and the two-letter prefixes of `stdfaust.lib` (`dm`, `fi`, `os`...).
   The iterators `par`, `seq`, `sum` and `prod` cannot name a parameter
   either (`seq` for a sequencer is a syntax error).
@@ -203,6 +204,16 @@ whatever their license.
   misses what happened while it did not run: compute it outside and pass it
   in, or put the event in the clock. A held output goes on as a DC offset:
   multiply it outside by what switches it.
+- The same holds for a definition of the program that has a memory (an LFO,
+  `si.smoo`, a held note) and is only named in the body: it is computed again
+  there, in the time of the block. `lfo = os.lf_sawpos(1); 4 : ondemand(lfo)`
+  gives a sawtooth of 4 Hz: write `(4, lfo) : ondemand(_)`
+  (`physical-models/strings/scanned-slap-bass.dsp`).
+- `ondemand(n)` as a loop of `n` turns, one voice or mode per turn: `~` lasts
+  one turn, so the state of each voice goes in an `rwtable` read one index ahead.
+  A turn costs about three times one filter of a `par` bank: it pays when `n`
+  falls or changes, not when it is constant
+  (`physical-models/percussion-modal/counted-modes-gong.dsp`).
 - Controls are single-precision floats in most hosts: an integer above 2^24
   (a 31-bit random state, a large sample count) does not survive them.
   Split it in two `nentry` (`hi * 65536 + lo`), and give a fraction a step
@@ -218,6 +229,22 @@ whatever their license.
   Write `int(i / 2) % 2`. And a division by a constant is compiled as a
   product by its inverse, so `int(ma.SR / 48000 * n)` can fall one short at
   48 kHz: write `int(ma.SR * n / 48000 + 0.5)`.
+- `int(12 * ma.log2(2))` is 11: the logarithm falls just under the octave. Add
+  0.5 to round, 0.000001 to count what has been passed.
+- `de.fdelay` interpolates on two samples: its loss depends on the fraction of
+  the delay (at 48 kHz and 8.7 kHz, 0 dB for 10 samples, 1.5 dB for 10.5). Two
+  paths that are compared, as those of two microphones, differ by it: use
+  `de.fdelay3` (0.3 dB)
+  (`spatial/stereo-microphone-arrays.dsp`).
+- A mass or a capacitor solved by backward Euler (`(m * q + force) / (m + 1)`)
+  loses energy, more at high frequency and at low sample rates: in a loop with
+  few losses, the second harmonic moved by 2 dB from 44.1 to 192 kHz. The
+  trapezoidal rule loses none
+  (`physical-models/winds-and-brass/organ-flue-pipe.dsp`).
+- The trapezoidal rule, and the wave digital filters of `wd.` that use it, bend
+  the high frequencies: scale the values of the components by `h / tan(h)`, with
+  `h = ma.PI * f / ma.SR` at the resonance `f`
+  (`effects/amps-and-pedals/guitar-pickup-circuit.dsp`).
 - A band-pass biquad written with `sin(w) / (2 * Q)` is unstable above half
   the sample rate, where `sin(w)` is negative. Muting its output is not
   enough, its state still grows: give it no input, or bound its frequency.
@@ -263,6 +290,13 @@ whatever their license.
   directory of the host, not from the `.dsp` folder.
 - `faustprobe --freqresp` refuses a non-linear program: measure it with
   `--in sine:HZ` instead.
+- `faustprobe --freqresp` finds a program with smoothed controls time-varying
+  while they settle: give it `--settle 70000`.
+- A published method can be patented, and the licence of an implementation does
+  not change that. Look for the patent before writing an example, and leave the
+  method out while it is in force: scattering delay networks (US 8,908,875) are
+  absent from the corpus for this reason. Image sources and feedback delay
+  networks cover the same ground.
 
 ## Check
 
