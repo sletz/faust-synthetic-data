@@ -7,6 +7,9 @@ question and answer pairs, explanations, translations between styles.
 Every example is a complete, commented `.dsp` file that compiles with the
 reference compiler and renders a finite, audible signal (`scripts/check.py`).
 
+**[Play the examples in your browser](https://sletz.github.io/faust-synthetic-data/)**,
+with their controls and their source.
+
 ## Categories
 
 The categories are drawn from the projects listed on
@@ -97,6 +100,26 @@ compilers and compares the two forms of an idiom sample by sample. `idioms.jsonl
 holds one line per idiom: title, section, reason, the programs under their labels
 (`write`, `instead`, `wrong`, `fails`) and the examples that use it.
 
+## The demo page
+
+[The page](https://sletz.github.io/faust-synthetic-data/) of `web/` runs every
+example, compiled to WebAssembly. An instrument plays a phrase or the notes of
+the keyboard, an effect receives a loop, the microphone or a file of yours. After
+adding or changing an example:
+
+```sh
+scripts/build_web.py              # compile them again (about 5 s)
+scripts/check_web.mjs --demo      # render what the page plays, set its levels
+scripts/check_web.mjs             # compare the modules with faustprobe
+python3 -m http.server            # then open http://localhost:8000/web/
+```
+
+`build_web.py --check` says what is out of date. `web/demo.js` decides what each
+program plays (the phrase of an instrument, the sound sent to an effect) and
+`scripts/make_web_sounds.py` renders these loops with programs of the corpus.
+GitHub Pages publishes the `main` branch as it is: the compiled files are in the
+repository.
+
 ## Generating data from the seeds
 
 Some ways to turn the seeds into training data:
@@ -140,4 +163,6 @@ scripts/harvest.py --report-only # rewrite COVERAGE.md after adding examples
 ## License
 
 The examples are under the MIT license unless their header says otherwise
-(an example that uses a GPL or LGPL library function takes that license).
+(an example that uses a GPL or LGPL library function takes that license). The
+demo page includes [faustwasm](https://github.com/grame-cncm/faustwasm)
+(`web/faustwasm/`), under the LGPL 2.1.

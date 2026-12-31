@@ -330,4 +330,10 @@ and how to read the verdicts. An example that is corrected or rewritten is
 compared with its previous version (`faustprobe --compare`), and its version
 number goes up.
 
+The demo page (`web/`) holds the compiled examples. After an example is added,
+changed or removed, run `scripts/build_web.py`, then `scripts/check_web.mjs` and
+`scripts/check_web.mjs --demo`, and commit what they write with the example. An
+example that needs a special sound at its input, or a line of advice, gets it in
+`web/demo.js`.
+
 Do not commit without an explicit request.

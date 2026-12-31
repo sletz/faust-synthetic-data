@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faust examples</title>
+<meta name="description" content="Play the programs of a Faust corpus in the browser: synthesizers, physical models, effects, spatial audio and more, with their controls and their source code.">
+<meta property="og:title" content="Faust examples you can play">
+<meta property="og:description" content="Synthesizers, physical models, effects, spatial audio: Faust programs running in the browser, with their controls and their source code.">
+<meta property="og:image" content="https://sletz.github.io/faust-synthetic-data/web/img/preview.jpg">
+<link rel="icon" href="img/faust-orange.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <a class="logo" href="https://faust.grame.fr" title="Faust, a functional language for audio"><img src="img/faust-logo-white.png" width="791" height="390" alt="Faust, Functional Audio Stream"></a>
+    <div>
+      <h1>Faust examples you can play</h1>
+      <p id="count">Press play, move the controls, read the source.</p>
+    </div>
+  </div>
+  <nav class="wrap" id="tabs" aria-label="Categories"></nav>
+</header>
+
+<main class="wrap">
+  <aside id="list">
+    <div class="search">
+      <label for="search" class="hide">Search the programs</label>
+      <input id="search" type="search" placeholder="Search all the programs" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="chips" role="group" aria-label="Sections"></div>
+    <div id="programs"></div>
+  </aside>
+
+  <article id="player" hidden>
+    <section class="deck">
+      <a class="back" id="back" href="#">All programs</a>
+      <div class="title">
+        <div>
+          <p class="where" id="where"></p>
+          <h2 id="name" tabindex="-1"></h2>
+          <p id="description"></p>
+        </div>
+        <svg id="speakers" viewBox="-1.25 -1.25 2.5 2.5" role="img" aria-label="Level of each loudspeaker" hidden></svg>
+      </div>
+      <canvas id="scope" height="120" role="img" aria-label="Waveform and spectrum of the sound"></canvas>
+      <div class="transport">
+        <button id="previous" class="round" aria-label="Previous program" title="Previous program"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM6 5h2v14H6z"/></svg></button>
+        <button id="play" class="round big" aria-label="Play"><svg viewBox="0 0 24 24"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-stop" d="M7 7h10v10H7z"/></svg></button>
+        <button id="next" class="round" aria-label="Next program" title="Next program"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM16 5h2v14h-2z"/></svg></button>
+        <label class="volume" for="volume"><span>Volume</span><input id="volume" type="range" min="0" max="100" value="75"></label>
+        <span class="toggles">
+          <label class="switch" id="phrase-box" hidden><input id="phrase" type="checkbox" checked><span>Play a phrase</span></label>
+          <label class="switch" id="bypass-box" hidden><input id="bypass" type="checkbox"><span>Bypass</span></label>
+        </span>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section id="inputs" class="panel" hidden></section>
+    <section id="keys" class="panel" hidden>
+      <div class="bar">
+        <h3>Keyboard</h3>
+        <span class="hint keys-hint">Click, or use the A S D F row of the computer keyboard.</span>
+        <button id="lower" class="small">Octave down</button><button id="higher" class="small">Octave up</button>
+        <button id="midi" class="small">Connect MIDI</button>
+      </div>
+      <div id="keyboard"></div>
+    </section>
+    <section id="panel" class="panel">
+      <div class="bar"><h3>Controls</h3><span class="hint" id="tooltip"></span><button id="sensors" class="small" hidden>Use the motion sensors</button><button id="reset" class="small">Reset</button></div>
+      <div id="controls"></div>
+    </section>
+    <section class="panel source">
+      <div class="bar"><h3>Source</h3><span class="hint" id="facts"></span><button id="copy" class="small">Copy</button><a class="small" id="github">GitHub</a><a class="small" id="ide">Open in the Faust IDE</a></div>
+      <pre tabindex="0" aria-label="Source code"><code id="code"></code></pre>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>These programs are the <a href="https://github.com/sletz/faust-synthetic-data">faust-synthetic-data</a> corpus, under the MIT license unless their header says otherwise. The sounds sent to the effects are played by programs of the corpus too.</p>
+    <p>Compiled to WebAssembly with <a href="https://faust.grame.fr">Faust</a>, and run by <a href="https://github.com/grame-cncm/faustwasm">faustwasm</a> (<a href="faustwasm/COPYING.txt">LGPL 2.1</a>).</p>
+  </div>
+</footer>
+<noscript><p class="wrap">This page needs JavaScript to run the programs.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
