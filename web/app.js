@@ -18,8 +18,11 @@ const SECTIONS = {
 };
 const sectionName = (s) => SECTIONS[s] || s[0].toUpperCase() + s.slice(1);
 
+// GitHub Pages lets a browser keep a file for ten minutes without asking again:
+// after an update the list, the programs and their descriptions would not match.
+// "no-cache" asks each time whether the file has changed, and loads it only then.
 const get = async (url, kind) => {
-    const r = await fetch(url);
+    const r = await fetch(url, { cache: "no-cache" });
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r[kind]();
 };
